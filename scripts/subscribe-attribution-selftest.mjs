@@ -604,3 +604,230 @@ print("PASS (kit_to_resend_sync.py): new contact has source_surface and existing
   const out = execFileSync("python3", ["-c", pyCheck], { encoding: "utf8" }).trim();
   console.log(out);
 }
+
+// ---------------------------------------------------------------------------
+// (l) GET /.netlify/functions/subscribe returns { sitekey } + Cache-Control
+// ---------------------------------------------------------------------------
+{
+  process.env.TURNSTILE_SITEKEY = "0x4TEST_SITEKEY";
+  const res = await handler(new Request("https://bryancollins.com/.netlify/functions/subscribe", { method: "GET" }));
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get("cache-control"), "public, max-age=300");
+  const data = await res.json();
+  assert.deepEqual(data, { sitekey: "0x4TEST_SITEKEY" });
+  delete process.env.TURNSTILE_SITEKEY;
+  console.log("PASS (l): GET returns { sitekey } with Cache-Control public, max-age=300");
+}
+
+// ---------------------------------------------------------------------------
+// (m)-(q) Turnstile siteverify guards when TURNSTILE_SECRET is configured
+// ---------------------------------------------------------------------------
+{
+  process.env.TURNSTILE_SECRET = "1x0000000000000000000000000000000AA";
+  try {
+    // (m) Missing token -> 403, zero Resend calls, reason=turnstile_missing
+    {
+      const calls = installFetchMock(() => jsonResp(200, { ok: true }));
+      const res = await handler(makeReq({ email: "ts1@example.com", lane: "hub" }));
+      assert.equal(res.status, 403);
+      assert.equal(calls.some((c) => c.url.includes("api.resend.com")), false);
+      const failed = calls.find((c) => c.url.includes("posthog.com") && c.body?.event === "Signup Failed");
+      assert.equal(failed?.body?.properties?.reason, "turnstile_missing");
+      console.log("PASS (m): Turnstile missing token -> 403, zero Resend writes");
+    }
+
+    // (n) Turnstile success: false -> 403 (turnstile_failed), zero Resend calls
+    {
+      const calls = installFetchMock((call) => {
+        if (call.url.includes("challenges.cloudflare.com")) {
+          return jsonResp(200, { success: false, "error-codes": ["timeout-or-duplicate"] });
+        }
+        return jsonResp(200, { ok: true });
+      });
+      const res = await handler(makeReq({ email: "ts2@example.com", lane: "hub", "cf-turnstile-response": "tok_bad" }));
+      assert.equal(res.status, 403);
+      assert.equal(calls.some((c) => c.url.includes("api.resend.com")), false);
+      const failed = calls.find((c) => c.url.includes("posthog.com") && c.body?.event === "Signup Failed");
+      assert.equal(failed?.body?.properties?.reason, "turnstile_failed");
+      console.log("PASS (n): Turnstile success=false -> 403 (turnstile_failed), zero Resend writes");
+    }
+
+    // (o) Wrong action, wrong hostname, and preview .netlify.app allow/reject
+    {
+      // Wrong action
+      const callsAct = installFetchMock((call) => {
+        if (call.url.includes("challenges.cloudflare.com")) {
+          return jsonResp(200, { success: true, action: "login", hostname: "bryancollins.com" });
+        }
+        return jsonResp(200, { ok: true });
+      });
+      const resAct = await handler(makeReq({ email: "ts3@example.com", lane: "hub", "cf-turnstile-response": "tok_act" }));
+      assert.equal(resAct.status, 403);
+      assert.equal(callsAct.find((c) => c.body?.event === "Signup Failed")?.body?.properties?.reason, "turnstile_bad_action");
+
+      // Wrong hostname on prod host
+      const callsHost = installFetchMock((call) => {
+        if (call.url.includes("challenges.cloudflare.com")) {
+          return jsonResp(200, { success: true, action: "signup", hostname: "evil.example" });
+        }
+        return jsonResp(200, { ok: true });
+      });
+      const resHost = await handler(makeReq({ email: "ts4@example.com", lane: "hub", "cf-turnstile-response": "tok_host" }));
+      assert.equal(resHost.status, 403);
+      assert.equal(callsHost.find((c) => c.body?.event === "Signup Failed")?.body?.properties?.reason, "turnstile_bad_hostname");
+
+      // .netlify.app token rejected when request Host is bryancollins.com
+      const callsProdPreviewTok = installFetchMock((call) => {
+        if (call.url.includes("challenges.cloudflare.com")) {
+          return jsonResp(200, { success: true, action: "signup", hostname: "deploy-preview-19--bryancollins.netlify.app" });
+        }
+        return jsonResp(200, { ok: true });
+      });
+      const resProdPreviewTok = await handler(
+        makeReq({ email: "ts5@example.com", lane: "hub", "cf-turnstile-response": "tok_prev" }, { host: "bryancollins.com" })
+      );
+      assert.equal(resProdPreviewTok.status, 403);
+      assert.equal(callsProdPreviewTok.find((c) => c.body?.event === "Signup Failed")?.body?.properties?.reason, "turnstile_bad_hostname");
+
+      // .netlify.app token allowed when request URL/Host is deploy-preview-19--bryancollins.netlify.app
+      const callsPreviewOk = installFetchMock((call) => {
+        if (call.url.includes("challenges.cloudflare.com")) {
+          return jsonResp(200, { success: true, action: "signup", hostname: "deploy-preview-19--bryancollins.netlify.app" });
+        }
+        if (call.url.includes("api.resend.com/contacts/") && call.method === "GET") return jsonResp(404);
+        if (call.url === "https://api.resend.com/contacts" && call.method === "POST") return jsonResp(201, { id: "c_prev" });
+        return jsonResp(200, { ok: true });
+      });
+      const previewReq = new Request("https://deploy-preview-19--bryancollins.netlify.app/.netlify/functions/subscribe", {
+        method: "POST",
+        headers: new Headers({
+          "content-type": "application/x-www-form-urlencoded",
+          host: "deploy-preview-19--bryancollins.netlify.app",
+          origin: "https://deploy-preview-19--bryancollins.netlify.app",
+          referer: "https://deploy-preview-19--bryancollins.netlify.app/",
+        }),
+        body: new URLSearchParams({ email: "tsprev@example.com", lane: "hub", "cf-turnstile-response": "tok_prev_ok" }).toString(),
+      });
+      const resPreviewOk = await handler(previewReq);
+      assert.equal(resPreviewOk.status, 303);
+      assert.ok(callsPreviewOk.some((c) => c.url === "https://api.resend.com/contacts" && c.method === "POST"));
+      console.log("PASS (o): Turnstile action/hostname checks and deploy-preview .netlify.app scoping");
+    }
+
+    // (p) HTTP 400 invalid-input-secret -> 503 (turnstile_config_error)
+    {
+      const calls = installFetchMock((call) => {
+        if (call.url.includes("challenges.cloudflare.com")) {
+          return jsonResp(400, { success: false, "error-codes": ["invalid-input-secret"] });
+        }
+        return jsonResp(200, { ok: true });
+      });
+      const res = await handler(makeReq({ email: "ts6@example.com", lane: "hub", "cf-turnstile-response": "tok_cfg" }));
+      assert.equal(res.status, 503);
+      assert.equal(calls.find((c) => c.body?.event === "Signup Failed")?.body?.properties?.reason, "turnstile_config_error");
+      console.log("PASS (p): Turnstile invalid-input-secret -> 503 (turnstile_config_error)");
+    }
+
+    // (q) Valid Turnstile token -> 303 + contact created in Resend
+    {
+      const calls = installFetchMock((call) => {
+        if (call.url.includes("challenges.cloudflare.com")) {
+          return jsonResp(200, { success: true, action: "signup", hostname: "bryancollins.com" });
+        }
+        if (call.url.includes("api.resend.com/contacts/") && call.method === "GET") return jsonResp(404);
+        if (call.url === "https://api.resend.com/contacts" && call.method === "POST") return jsonResp(201, { id: "c_ts_ok" });
+        return jsonResp(200, { ok: true });
+      });
+      const res = await handler(makeReq({ email: "tsok@example.com", lane: "hub", "cf-turnstile-response": "tok_good" }));
+      assert.equal(res.status, 303);
+      assert.ok(calls.some((c) => c.url === "https://api.resend.com/contacts" && c.method === "POST"));
+      console.log("PASS (q): valid Turnstile token -> 303 + Resend contact created");
+    }
+  } finally {
+    delete process.env.TURNSTILE_SECRET;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// (r) Blocked domain columeds.us, bot User-Agent, and Sec-Fetch-Site guards
+// ---------------------------------------------------------------------------
+{
+  // columeds.us silent 303 drop, zero Resend writes
+  const callsDom = installFetchMock(() => jsonResp(200, { ok: true }));
+  const resDom = await handler(makeReq({ email: "bot@columeds.us", lane: "hub" }));
+  assert.equal(resDom.status, 303);
+  assert.equal(callsDom.some((c) => c.url.includes("api.resend.com")), false);
+  assert.equal(callsDom.find((c) => c.body?.event === "Signup Failed")?.body?.properties?.reason, "blocked_domain");
+
+  // Bot UAs -> 403 (bot_ua)
+  for (const ua of ["curl/8.0", "python-requests/2.31.0", ""]) {
+    const callsUa = installFetchMock(() => jsonResp(200, { ok: true }));
+    const resUa = await handler(makeReq({ email: "bot@example.com", lane: "hub" }, { "user-agent": ua }));
+    assert.equal(resUa.status, 403, `Expected 403 for user-agent=${JSON.stringify(ua)}`);
+    assert.equal(callsUa.some((c) => c.url.includes("api.resend.com")), false);
+    assert.equal(callsUa.find((c) => c.body?.event === "Signup Failed")?.body?.properties?.reason, "bot_ua");
+  }
+
+  // Sec-Fetch-Site: cross-site -> 403 (forbidden_fetch_site)
+  const callsFetchSite = installFetchMock(() => jsonResp(200, { ok: true }));
+  const resFetchSite = await handler(
+    makeReq({ email: "bot@example.com", lane: "hub" }, { "sec-fetch-site": "cross-site" })
+  );
+  assert.equal(resFetchSite.status, 403);
+  assert.equal(callsFetchSite.some((c) => c.url.includes("api.resend.com")), false);
+  assert.equal(callsFetchSite.find((c) => c.body?.event === "Signup Failed")?.body?.properties?.reason, "forbidden_fetch_site");
+  console.log("PASS (r): columeds.us drop, bot UA 403, and Sec-Fetch-Site cross-site 403");
+}
+
+// ---------------------------------------------------------------------------
+// (s) subscribe.js injects .cf-turnstile + Turnstile script when sitekey is set
+// ---------------------------------------------------------------------------
+{
+  const scriptCode = fs.readFileSync(path.join(ROOT, "resources/subscribe.js"), "utf8");
+  const appendedToForm = [];
+  const appendedToHead = [];
+  const fakeForm = {
+    dataset: {},
+    parentElement: { tagName: "SECTION", id: "newsletter" },
+    matches(sel) {
+      return sel === "form.bc-subscribe" || sel === 'form.bc-subscribe, form[name="contact"]';
+    },
+    querySelector() {
+      return null;
+    },
+    appendChild(el) {
+      appendedToForm.push(el);
+    },
+  };
+  const sandbox = {
+    Date,
+    Math,
+    String,
+    Boolean,
+    JSON,
+    URL,
+    decodeURIComponent,
+    location: { hostname: "bryancollins.com", pathname: "/", search: "" },
+    navigator: { sendBeacon: () => true },
+    window: { __BC_TURNSTILE_SITEKEY: "0x4TEST" },
+    document: {
+      readyState: "complete",
+      referrer: "",
+      head: { appendChild: (el) => appendedToHead.push(el) },
+      addEventListener() {},
+      createElement(tag) {
+        return { tagName: tag.toUpperCase(), className: "", dataset: {}, setAttribute() {} };
+      },
+      querySelectorAll(sel) {
+        return sel === "form.bc-subscribe" ? [fakeForm] : [];
+      },
+    },
+  };
+  vm.runInNewContext(scriptCode, sandbox);
+  assert.equal(appendedToForm.length, 1, "Expected .cf-turnstile div injected into form.bc-subscribe");
+  assert.equal(appendedToForm[0].className, "cf-turnstile");
+  assert.equal(appendedToForm[0].dataset.bcTurnstile, "1");
+  assert.equal(appendedToHead.length, 1, "Expected Turnstile api.js script appended to head");
+  assert.ok(appendedToHead[0].src.includes("challenges.cloudflare.com/turnstile/v0/api.js"));
+  console.log("PASS (s): subscribe.js injects .cf-turnstile and Turnstile api.js when sitekey is set");
+}
