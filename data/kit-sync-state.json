@@ -1,9 +1,9 @@
 {
-  "watermark": "2026-11-25T19:50:44Z",
-  "last_run": "2026-11-26T16:43:15Z",
+  "watermark": "2026-11-30T10:24:08Z",
+  "last_run": "2026-11-30T18:15:57Z",
   "last_counts": {
-    "read": 6,
-    "created": 3,
+    "read": 8,
+    "created": 5,
     "existing": 3,
     "invalid": 0
   }
