@@ -78,5 +78,13 @@ https://becomeawritertoday.lpages.co/thank-you/* https://bryancollins.com/thank-
 # https://bryancollins.com/saas-founders/* https://pages.bryancollins.com/saas-founders/ 301!
 # https://bryancollins.com/thank-you/* https://becomeawritertoday.lpages.co/thank-you/ 301!
 
+# BFCM 2026 campaign retired 2026-12-01
+/black-friday /products 301
+/black-friday/ /products 301
+/black-friday.html /products 301
+/bfcm-2026-review /products 301
+/bfcm-2026-review/ /products 301
+/bfcm-2026-review.html /products 301
+
 # Fallback for all other routes
 /* /index.html 404
