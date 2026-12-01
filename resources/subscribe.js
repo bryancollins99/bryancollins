@@ -184,7 +184,178 @@
     }
 
     sendPostHog('Form Submitted', f);
+
+    if (isSubscribeForm(f) && f.dataset) {
+      if (f.dataset.bcSubmitting === '1') {
+        if (e.preventDefault) e.preventDefault();
+        return;
+      }
+      var box = f.querySelector ? f.querySelector('[data-bc-turnstile]') : null;
+      if (box) {
+        var btn = f.querySelector('button[type="submit"], button:not([type]), input[type="submit"]');
+        var tokenInput = f.querySelector('input[name="cf-turnstile-response"]');
+        var hasToken = Boolean(tokenInput && tokenInput.value && tokenInput.value.trim());
+        if (btn && btn.dataset && !btn.dataset.origText) btn.dataset.origText = btn.textContent || '';
+        if (!hasToken && (!box.dataset || box.dataset.tsState !== 'error') && f.dataset.bcWaitedTurnstile !== '1') {
+          if (e.preventDefault) e.preventDefault();
+          f.dataset.bcSubmitting = '1';
+          if (btn) {
+            btn.disabled = true;
+            btn.textContent = 'Verifying...';
+          }
+          if (box.dataset && box.dataset.tsState === 'expired' && typeof window !== 'undefined' && window.turnstile && box.dataset.widgetId) {
+            box.dataset.tsState = 'pending';
+            window.turnstile.reset(box.dataset.widgetId);
+          }
+          var done = false;
+          var finishSubmit = function () {
+            if (done) return;
+            done = true;
+            f.__bcPendingSubmit = null;
+            f.dataset.bcWaitedTurnstile = '1';
+            if (btn) btn.textContent = 'Subscribing...';
+            if (typeof HTMLFormElement !== 'undefined' && HTMLFormElement.prototype && HTMLFormElement.prototype.submit) {
+              HTMLFormElement.prototype.submit.call(f);
+            } else if (f.submit) {
+              f.submit();
+            }
+          };
+          f.__bcPendingSubmit = finishSubmit;
+          if (typeof setTimeout === 'function') setTimeout(finishSubmit, 4000);
+          return;
+        }
+        f.dataset.bcSubmitting = '1';
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = 'Subscribing...';
+        }
+      }
+    }
   }, true);
+
+  function renderTurnstileWidgets(sitekey) {
+    if (!sitekey || typeof window === 'undefined' || !window.turnstile || !document.querySelectorAll) return;
+    var boxes = document.querySelectorAll('[data-bc-turnstile]');
+    for (var i = 0; i < boxes.length; i++) {
+      (function (box) {
+        if (box.dataset && box.dataset.rendered) return;
+        if (box.dataset) box.dataset.rendered = '1';
+        var form = box.closest ? box.closest('form') : null;
+        var widgetId = window.turnstile.render(box, {
+          sitekey: sitekey,
+          action: 'signup',
+          callback: function () {
+            if (box.dataset) box.dataset.tsState = 'ready';
+            if (form && typeof form.__bcPendingSubmit === 'function') {
+              form.__bcPendingSubmit();
+            }
+          },
+          'expired-callback': function () {
+            if (box.dataset) box.dataset.tsState = 'expired';
+          },
+          'error-callback': function () {
+            if (box.dataset) box.dataset.tsState = 'error';
+            if (form && typeof form.__bcPendingSubmit === 'function') {
+              form.__bcPendingSubmit();
+            }
+          }
+        });
+        if (box.dataset) box.dataset.widgetId = widgetId;
+      })(boxes[i]);
+    }
+  }
+
+  function injectTurnstile(sitekey) {
+    if (!sitekey || typeof document === 'undefined' || !document.querySelectorAll || !document.createElement) return;
+    var forms = document.querySelectorAll('form.bc-subscribe');
+    if (!forms || !forms.length) return;
+    for (var i = 0; i < forms.length; i++) {
+      var f = forms[i];
+      var existing = f.querySelector ? f.querySelector('[data-bc-turnstile]') : null;
+      if (!existing && f.appendChild) {
+        var box = document.createElement('div');
+        box.className = 'cf-turnstile';
+        if (box.setAttribute) box.setAttribute('data-bc-turnstile', '1');
+        box.dataset = box.dataset || {};
+        box.dataset.bcTurnstile = '1';
+        box.dataset.tsState = 'pending';
+        f.appendChild(box);
+      }
+    }
+    if (typeof window !== 'undefined') {
+      window.__bcTurnstileSitekey = sitekey;
+      window.onloadBcTurnstile = function () {
+        renderTurnstileWidgets(sitekey);
+      };
+      if (window.turnstile) {
+        renderTurnstileWidgets(sitekey);
+      }
+      if (!window.__bcTurnstileScriptLoaded) {
+        window.__bcTurnstileScriptLoaded = true;
+        var parent = document.head || document.body || document.documentElement;
+        if (parent && parent.appendChild) {
+          var s = document.createElement('script');
+          s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onloadBcTurnstile';
+          s.async = true;
+          s.defer = true;
+          parent.appendChild(s);
+        }
+      }
+    }
+  }
+
+  function initTurnstile() {
+    var cached = '';
+    if (typeof window !== 'undefined' && typeof window.__BC_TURNSTILE_SITEKEY === 'string' && window.__BC_TURNSTILE_SITEKEY.trim()) {
+      cached = window.__BC_TURNSTILE_SITEKEY.trim();
+    } else if (typeof sessionStorage !== 'undefined') {
+      try { cached = (sessionStorage.getItem('bc_ts_sitekey') || '').trim(); } catch (e) {}
+    }
+    if (cached) {
+      injectTurnstile(cached);
+      return;
+    }
+    if (typeof fetch !== 'function') return;
+    try {
+      fetch('/.netlify/functions/subscribe')
+        .then(function (r) { return r && r.ok ? r.json() : null; })
+        .then(function (data) {
+          var key = data && typeof data.sitekey === 'string' ? data.sitekey.trim() : '';
+          if (!key) return;
+          if (typeof sessionStorage !== 'undefined') {
+            try { sessionStorage.setItem('bc_ts_sitekey', key); } catch (e) {}
+          }
+          injectTurnstile(key);
+        })['catch'](function () {});
+    } catch (e) {}
+  }
+
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('pageshow', function (e) {
+      if (!e || !e.persisted || !document.querySelectorAll) return;
+      var forms = document.querySelectorAll('form.bc-subscribe');
+      for (var i = 0; i < forms.length; i++) {
+        var f = forms[i];
+        if (f.dataset) {
+          delete f.dataset.bcSubmitting;
+          delete f.dataset.bcWaitedTurnstile;
+        }
+        f.__bcPendingSubmit = null;
+        var btn = f.querySelector ? f.querySelector('button[type="submit"], button:not([type]), input[type="submit"]') : null;
+        if (btn) {
+          btn.disabled = false;
+          if (btn.dataset && btn.dataset.origText) btn.textContent = btn.dataset.origText;
+        }
+      }
+      if (!window.turnstile) return;
+      var boxes = document.querySelectorAll('[data-bc-turnstile]');
+      for (var j = 0; j < boxes.length; j++) {
+        var box = boxes[j];
+        if (box.dataset) box.dataset.tsState = 'pending';
+        if (box.dataset && box.dataset.widgetId) window.turnstile.reset(box.dataset.widgetId);
+      }
+    });
+  }
 
   function observeForms() {
     if (typeof IntersectionObserver === 'undefined' || !document.querySelectorAll) return;
@@ -211,9 +382,14 @@
     }
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', observeForms);
-  } else {
+  function onReady() {
     observeForms();
+    initTurnstile();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', onReady);
+  } else {
+    onReady();
   }
 })();

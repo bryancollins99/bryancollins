@@ -126,13 +126,25 @@ function allowedHost(h) {
   // Deploy previews / branch deploys: <context>--bryancollins.netlify.app (site 1571a0c8)
   return ALLOWED_HOSTS.has(h) || h.endsWith("--bryancollins.netlify.app");
 }
-// Throwaway-address domains seen signing up by bot (Resend audit, 2026-11-17).
+// Throwaway-address domains seen signing up by bot (Resend audit, 2026-11-17 / 2026-11-30).
 // Matched on the exact domain or any subdomain of it.
-const BLOCKED_DOMAINS = new Set(["mailchuwee.com", "eagereverest.com"]);
+const BLOCKED_DOMAINS = new Set(["mailchuwee.com", "eagereverest.com", "columeds.us"]);
 function blockedDomain(email) {
   const domain = email.slice(email.lastIndexOf("@") + 1).toLowerCase();
   for (const d of BLOCKED_DOMAINS) if (domain === d || domain.endsWith("." + d)) return true;
   return false;
+}
+const BOT_UA_RE = /^(curl|wget|python-requests|python-urllib|go-http-client|axios|node-fetch|undici|libwww-perl|scrapy|httpclient|okhttp|java\/)/i;
+function isBotUserAgent(req) {
+  const ua = req.headers.get("user-agent");
+  if (ua === null) return false;
+  const trimmed = ua.trim();
+  return trimmed === "" || BOT_UA_RE.test(trimmed);
+}
+function isForbiddenFetchSite(req) {
+  const v = req.headers.get("sec-fetch-site");
+  if (!v) return false;
+  return v.trim().toLowerCase() !== "same-origin";
 }
 function originAllowed(req) {
   const origin = req.headers.get("origin");
@@ -151,12 +163,91 @@ function originAllowed(req) {
   return false;
 }
 
+// -- Cloudflare Turnstile (active whenever TURNSTILE_SECRET is set) -----------
+const TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+const TURNSTILE_ACTION = "signup";
+const DEFAULT_TURNSTILE_HOSTNAMES = "bryancollins.com,www.bryancollins.com,newsletter.bryancollins.com";
+const TURNSTILE_CONFIG_ERROR_CODES = new Set(["invalid-input-secret", "missing-input-secret"]);
+
+export function parseHostnames(raw) {
+  return String(raw || "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+}
+
+export function turnstileHostAllowed(tokenHostname, allowed, requestHost) {
+  const host = String(tokenHostname || "").toLowerCase();
+  if (!host) return false;
+  if (allowed.includes(host)) return true;
+  // Accept *.netlify.app only when the request itself arrived on a Netlify deploy preview host.
+  const reqIsPreview = String(requestHost || "").toLowerCase().endsWith(".netlify.app");
+  return reqIsPreview && host.endsWith(".netlify.app");
+}
+
+export function evaluateTurnstile({
+  secret,
+  token,
+  siteverify,
+  allowedHostnames,
+  requestHost,
+  expectedAction = TURNSTILE_ACTION,
+}) {
+  if (!secret) return null;
+  if (typeof token !== "string" || token.length === 0 || token.length > 2048) {
+    return { status: 403, reason: "turnstile_missing", message: "Verification failed. Please reload the page and try again." };
+  }
+  const codes = Array.isArray(siteverify?.["error-codes"]) ? siteverify["error-codes"] : [];
+  if (codes.some((c) => TURNSTILE_CONFIG_ERROR_CODES.has(c))) {
+    return { status: 503, reason: "turnstile_config_error", message: "Verification unavailable. Please try again later." };
+  }
+  if (!siteverify || siteverify.success !== true) {
+    return { status: 403, reason: "turnstile_failed", message: "Verification failed. Please reload the page and try again." };
+  }
+  if (siteverify.action !== expectedAction) {
+    return { status: 403, reason: "turnstile_bad_action", message: "Verification failed. Please reload the page and try again." };
+  }
+  if (!turnstileHostAllowed(siteverify.hostname, allowedHostnames, requestHost)) {
+    return { status: 403, reason: "turnstile_bad_hostname", message: "Verification failed. Please reload the page and try again." };
+  }
+  return null;
+}
+
+function getClientIp(req, context) {
+  return context?.ip || req.headers.get("x-nf-client-connection-ip")
+    || (req.headers.get("x-forwarded-for") || "").split(",")[0].trim();
+}
+
+async function verifyTurnstile(req, form, context) {
+  const secret = (process.env.TURNSTILE_SECRET || "").trim();
+  if (!secret) return null;
+  const token = typeof form["cf-turnstile-response"] === "string" ? form["cf-turnstile-response"].trim() : "";
+  const allowedHostnames = parseHostnames(process.env.TURNSTILE_HOSTNAMES || DEFAULT_TURNSTILE_HOSTNAMES);
+  const requestHost = (req.headers.get("host") || "").split(":")[0].trim() || new URL(req.url).hostname;
+  if (!token || token.length > 2048) {
+    return evaluateTurnstile({ secret, token, siteverify: null, allowedHostnames, requestHost });
+  }
+  let siteverify = null;
+  try {
+    const payload = new URLSearchParams({ secret, response: token });
+    const ip = getClientIp(req, context);
+    if (ip) payload.set("remoteip", ip);
+    const r = await fetch(TURNSTILE_VERIFY_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      signal: AbortSignal.timeout(10_000),
+      body: payload.toString(),
+    });
+    siteverify = await r.json().catch(() => null);
+    if (!r.ok) console.warn("subscribe: siteverify non-2xx", r.status, JSON.stringify(siteverify?.["error-codes"] ?? null));
+  } catch (e) {
+    console.warn("subscribe: siteverify threw", e?.message);
+  }
+  return evaluateTurnstile({ secret, token, siteverify, allowedHostnames, requestHost });
+}
+
 // -- Per-IP throttle via Netlify Blobs (fail-open) ----------------------------
-const RATE_LIMIT = 5;
+const RATE_LIMIT = 3;
 const RATE_WINDOW_MS = 60 * 60 * 1000;
 async function rateLimited(req, context) {
-  const ip = context?.ip || req.headers.get("x-nf-client-connection-ip")
-    || (req.headers.get("x-forwarded-for") || "").split(",")[0].trim();
+  const ip = getClientIp(req, context);
   if (!ip) return false;
   try {
     const store = getStore({ name: "subscribe-throttle", consistency: "strong" });
@@ -389,6 +480,16 @@ const fail = (status, msg) => new Response(
   { status, headers: { "content-type": "text/html; charset=utf-8" } });
 
 export default async (req, context) => {
+  if (req.method === "GET") {
+    const sitekey = (process.env.TURNSTILE_SITEKEY || "").trim();
+    return new Response(JSON.stringify({ sitekey }), {
+      status: 200,
+      headers: {
+        "content-type": "application/json",
+        "cache-control": "public, max-age=300",
+      },
+    });
+  }
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
 
   let form;
@@ -409,6 +510,14 @@ export default async (req, context) => {
     await captureFailed(email, labels, "forbidden_origin");
     return new Response(JSON.stringify({ error: "forbidden" }), { status: 403, headers: { "content-type": "application/json" } });
   }
+  if (isBotUserAgent(req)) {
+    await captureFailed(email, labels, "bot_ua");
+    return new Response(JSON.stringify({ error: "forbidden" }), { status: 403, headers: { "content-type": "application/json" } });
+  }
+  if (isForbiddenFetchSite(req)) {
+    await captureFailed(email, labels, "forbidden_fetch_site");
+    return new Response(JSON.stringify({ error: "forbidden" }), { status: 403, headers: { "content-type": "application/json" } });
+  }
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 254) {
     await captureFailed(email, labels, "invalid_email");
     return fail(400, "That email address does not look right. Please check it and try again.");
@@ -427,6 +536,12 @@ export default async (req, context) => {
   if (elapsed !== null && Number.isFinite(elapsed) && elapsed >= 0 && elapsed < 2500) {
     await captureFailed(email, labels, "too_fast");
     return redirect(thanks(lane, labels.form_id));
+  }
+
+  const tsFail = await verifyTurnstile(req, form, context);
+  if (tsFail) {
+    await captureFailed(email, labels, tsFail.reason);
+    return fail(tsFail.status, tsFail.message);
   }
 
   if (await rateLimited(req, context)) {
