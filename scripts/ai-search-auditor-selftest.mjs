@@ -21,6 +21,7 @@ const zeros = auditor.calculatePortfolioAudit({});
 assert.equal(zeros.resilienceScore, 0);
 assert.equal(zeros.currentClicks, 0);
 assert.equal(zeros.tier, 'High Risk');
+assert.equal(zeros.currentExposedClicks + zeros.currentResilientClicks, 0);
 
 const staticOnly = auditor.calculatePortfolioAudit({ staticGuides: 100 });
 assert.equal(staticOnly.resilienceScore, 0);
@@ -29,6 +30,14 @@ assert.equal(staticOnly.tier, 'High Risk');
 const toolsOnly = auditor.calculatePortfolioAudit({ interactiveTools: 10 });
 assert.equal(toolsOnly.resilienceScore, 100);
 assert.equal(toolsOnly.tier, 'AI-Resilient');
+
+for (const [key, preset] of Object.entries(auditor.PRESETS)) {
+  const res = auditor.calculatePortfolioAudit(preset);
+  assert.ok(Number.isFinite(res.resilienceScore) && res.resilienceScore >= 0 && res.resilienceScore <= 100, `Bad score for ${key}`);
+  assert.ok(res.clickLift > 0, `Expected positive lift for preset ${key}`);
+  assert.ok(Math.abs((res.currentExposedClicks + res.currentResilientClicks) - res.currentClicks) <= 1, `Split mismatch for ${key}`);
+  assert.ok(Math.abs((res.projectedExposedClicks + res.projectedResilientClicks) - res.projectedClicks) <= 1, `Projected split mismatch for ${key}`);
+}
 
 const def = auditor.calculatePortfolioAudit({
   staticGuides: 200, comparisonLists: 40, interactiveTools: 5, convertCount: 15, addRadars: 5
@@ -43,9 +52,30 @@ assert.ok(brief.includes('AI-Search Content Portfolio Audit Brief'));
 assert.ok(!brief.includes('\u2014'));
 
 const html = fs.readFileSync(path.join(ROOT, 'research/ai-search-benchmark-7k4m9x2.html'), 'utf8');
-assert.ok(html.includes('noindex, nofollow, noarchive'));
-assert.ok(html.includes('data-form="ai-search-benchmark"'));
-assert.ok(!html.includes('\u2014'));
+const css = fs.readFileSync(path.join(ROOT, 'assets/ai-search-benchmark.css'), 'utf8');
+const js = fs.readFileSync(path.join(ROOT, 'resources/ai-search-auditor.js'), 'utf8');
+
+for (const [name, src] of [['html', html], ['css', css], ['js', js]]) {
+  assert.ok(!src.includes('\u2014'), `Unicode em dash found in ${name}`);
+}
+
+for (const required of [
+  'noindex, nofollow, noarchive',
+  'data-form="ai-search-benchmark"',
+  'data-preset="saas-blog"',
+  'convertSlider',
+  'radarSlider',
+  'score-ring-fill',
+  'bar-cur-exposed',
+  'bar-proj-resilient',
+  'data-metric="ctr"',
+  'teardown-contrast',
+  'funnel-flow',
+  'btn-print-brief'
+]) {
+  assert.ok(html.includes(required), `Missing required UI marker: ${required}`);
+}
+
 for (const forbidden of ['EUR 490', 'Stripe', 'MRR', 'ARR']) {
   assert.ok(!html.includes(forbidden), `Forbidden private string found: ${forbidden}`);
 }
