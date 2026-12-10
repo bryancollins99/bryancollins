@@ -20,6 +20,7 @@ Disallow: /theme-*.html
 # Block admin if it exists
 Disallow: /admin/
 Disallow: /dashboard/
+Disallow: /research/
 
 Sitemap: https://bryancollins.com/sitemap.xml
 
