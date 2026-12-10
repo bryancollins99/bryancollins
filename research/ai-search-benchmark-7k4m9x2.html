@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <title>29,258-Page AI-Search Content Benchmark &amp; Portfolio Auditor</title>
+    <meta name="description" content="First-party empirical study across 29,258 indexed URLs on 12 live sites showing which content formats survive AI Overviews and how to model click resilience.">
+    <meta name="author" content="Bryan Collins">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="/assets/hub.css">
+    <script async src="https://stats.bryancollins.com/js/pa-bvsz2TfQenbKYMWpBJ7eS.js"></script>
+    <script>
+      window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+      plausible.init()
+    </script>
+    <style>
+      .audit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 18px; }
+      .audit-field { display: flex; flex-direction: column; gap: 5px; font-size: 14px; font-weight: 600; }
+      .audit-field input { font: inherit; padding: 9px 11px; border: 1px solid var(--line); border-radius: 7px; background: var(--soft); color: var(--fg); }
+      .audit-field input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+      .audit-results { background: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: 20px; margin-top: 16px; }
+      .audit-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+      .audit-score { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; }
+      .audit-meter { height: 10px; background: var(--line); border-radius: 999px; overflow: hidden; margin-bottom: 16px; }
+      .audit-meter > div { height: 100%; background: var(--accent); transition: width .2s ease; }
+      .audit-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 16px; }
+      .audit-metric { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+      .audit-metric .label { display: block; font-size: 12.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+      .audit-metric strong { font-size: 1.15rem; }
+      .badge-live { background: #14532d; color: #dcfce7; border-radius: 4px; padding: 2px 7px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+      .badge-warn { background: #78350f; color: #fef3c7; border-radius: 4px; padding: 2px 7px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+      .badge-stop { background: #7f1d1d; color: #fee2e2; border-radius: 4px; padding: 2px 7px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+    </style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-header">
+    <a class="brand" href="/">Bryan Collins</a>
+    <nav aria-label="Main"><a href="/videos">Videos</a><a href="/projects">Projects</a><a href="/skills/">Skills</a><a href="/books">Books</a><a href="/work-with-me">Work</a><a href="/#newsletter">Newsletter</a></nav>
+</header>
+<main id="content">
+<section class="hero">
+    <span class="tag">Private Benchmark Preview</span>
+    <h1>What Survives AI Search Across 29,258 Indexed Pages</h1>
+    <p class="lede">Interactive calculators and checkers earn <strong>8.48 Google clicks per page</strong> across 12 live sites: <strong>12.5x</strong> static editorial guides (0.68 clicks/page) and <strong>14.4x</strong> software comparison lists (0.59 clicks/page).</p>
+    <p>Grounded in 1.38M Google Search impressions, 11,719 clicks over 28 days, 64,425 human visits, 4,531 completed tool runs, and 18 live AI Overview checks. Private domain financials are excluded.</p>
+    <div class="actions"><a class="btn btn-primary" href="#auditor">Run the Portfolio Auditor</a><a class="btn btn-ghost" href="#benchmark-table">See 6-Format Data</a></div>
+</section>
+
+<section id="auditor" class="bundle-builder-section">
+    <div id="auditor-app" class="bundle-builder">
+        <div class="block-head">
+            <div><span class="bundle-step-label">Interactive Model</span><h2>Content Portfolio AI-Resilience Auditor</h2></div>
+        </div>
+        <p class="sub">Enter your site's URL counts by format and model a 90-day shift from static prose and comparison lists into interactive tools and expiring-window radars.</p>
+        <div class="audit-grid">
+            <label class="audit-field">Static editorial guides<input id="staticGuides" type="number" min="0" value="200"></label>
+            <label class="audit-field">Software comparisons &amp; best-of lists<input id="comparisonLists" type="number" min="0" value="40"></label>
+            <label class="audit-field">Interactive calculators &amp; checkers<input id="interactiveTools" type="number" min="0" value="5"></label>
+            <label class="audit-field">Official entity &amp; register pages<input id="entityPages" type="number" min="0" value="0"></label>
+            <label class="audit-field">Live feeds &amp; expiring-window radars<input id="liveRadars" type="number" min="0" value="0"></label>
+            <label class="audit-field">Prose/list pages converted to tools<input id="convertCount" type="number" min="0" value="15"></label>
+            <label class="audit-field">New expiring-window radars added<input id="addRadars" type="number" min="0" value="5"></label>
+        </div>
+        <div class="audit-results" aria-live="polite">
+            <div class="audit-top">
+                <div><span class="muted small">Current AI-Resilience Score</span><div class="audit-score"><span id="res-score">0/100</span> <span id="res-tier" class="tag">High Risk</span></div></div>
+                <div><span class="muted small">Projected Post-Shift Score</span><div id="res-proj-score" style="font-weight:700;">0/100</div></div>
+            </div>
+            <div class="audit-meter"><div id="res-meter-fill" style="width:0%"></div></div>
+            <div class="audit-metrics">
+                <div class="audit-metric"><span class="label">Current 28d Clicks</span><strong id="res-cur-clicks">0</strong></div>
+                <div class="audit-metric"><span class="label">Projected 28d Clicks</span><strong id="res-proj-clicks">0</strong></div>
+                <div class="audit-metric"><span class="label">Modelled Click Lift</span><strong id="res-lift">+0</strong></div>
+                <div class="audit-metric"><span class="label">Yield Change</span><strong id="res-cpp">0 -> 0</strong></div>
+            </div>
+            <h3>Priority Next Moves</h3>
+            <ol id="res-recs" class="prose" style="border:0;padding:0 0 0 20px;background:transparent;"></ol>
+            <div class="bundle-actions" style="margin-top:14px;">
+                <button id="btn-copy-brief" type="button" class="btn-action primary">Copy Markdown Brief</button>
+                <button id="btn-dl-brief" type="button" class="btn-action">Download .md</button>
+                <span id="brief-status" class="bundle-status" role="status" aria-live="polite"></span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="benchmark-table" class="block">
+    <div class="block-head"><h2>6-Format Empirical Benchmark (29,258 URLs, 28 Days)</h2></div>
+    <p class="sub">Google AI Overviews absorb static definitions and 5-vendor comparison tables inside the search box. Only interactive calculations, joined official records, and live expiring windows hold click share.</p>
+    <div class="card table">
+        <table>
+            <thead>
+                <tr><th>Content Format</th><th>URLs</th><th>28d Clicks</th><th>Clicks / Page</th><th>Top-5 CTR</th><th>28d Trend</th><th>Posture</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><strong>Interactive calculators &amp; checkers</strong></td><td>208</td><td>1,764</td><td><strong>8.48</strong></td><td>3.06%</td><td>+12.3%</td><td><span class="badge-live">Scale aggressively</span></td></tr>
+                <tr><td><strong>Official entity &amp; register pages</strong></td><td>22,326</td><td>5,056</td><td>0.23</td><td>2.77%</td><td>+30.4%</td><td><span class="badge-live">Compound moat</span></td></tr>
+                <tr><td><strong>Live feeds &amp; expiring radars</strong></td><td>69</td><td>233</td><td>3.38</td><td>0.83%</td><td>+89.4%</td><td><span class="badge-warn">Expand selectively</span></td></tr>
+                <tr><td><strong>Homepages &amp; main hubs</strong></td><td>30</td><td>290</td><td>9.67</td><td>2.99%</td><td>+52.6%</td><td><span class="badge-warn">Baseline</span></td></tr>
+                <tr><td><strong>Static editorial guides</strong></td><td>5,514</td><td>3,725</td><td>0.68</td><td>1.38%</td><td>Shrinking</td><td><span class="badge-stop">Stop standalone prose</span></td></tr>
+                <tr><td><strong>Software comparisons &amp; lists</strong></td><td>1,111</td><td>651</td><td>0.59</td><td>0.39%</td><td>-10.3%</td><td><span class="badge-stop">Kill new listicles</span></td></tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="block">
+    <div class="block-head"><h2>5 Empirical AI-Era Ranking Rules &amp; 3-Stage Funnel</h2></div>
+    <div class="grid">
+        <div class="card"><h3>1. Multi-input math beats one-line facts</h3><p>AI search answers static rates inline, but cannot calculate a personal 12-month turnover cliff, statutory standstill across bank holidays, or town-matched deposit math.</p></div>
+        <div class="card"><h3>2. Keep static answers out of search titles</h3><p>Printing statutory threshold numbers in page titles feeds Google's AI Overview and collapsed CTR to 0.44% across 6,108 VAT impressions.</p></div>
+        <div class="card"><h3>3. Joined official registers beat listicles</h3><p>Verified company and register pages grew +132.8% on one B2B property while 513 comparison articles dropped 15.7% to a 0.19% click rate.</p></div>
+        <div class="card"><h3>4. Use buyer wording, not jargon</h3><p>Employers search "My Future Fund" (18,100/mo) 11x more than "Auto-Enrolment" (1,600/mo); homeowners search "planning permission" (5,090/mo).</p></div>
+        <div class="card"><h3>5. Capture inside the verdict + AI schema</h3><p>Inline email-my-result bars inside calculator verdicts convert up to 11.4% vs 0% for detached footer boxes, backed by dataset schema and llms.txt.</p></div>
+        <div class="card"><h3>The 3-Stage Interactive Lookup Funnel</h3><p><strong>Stage 1:</strong> Ungated multi-input browser lookup. <strong>Stage 2:</strong> Personalised verdict with copyable brief and inline email alert signup. <strong>Stage 3:</strong> Annual monitoring or Pro tier.</p></div>
+    </div>
+</section>
+
+<section id="newsletter" class="newsletter-band"><div class="newsletter">
+    <div><h2>Get the Next Field Report</h2>
+    <p>First-party experiments across 12 live sites, Claude Code workflows, and measurable SEO shifts. Unsubscribe any time.</p></div>
+    <div>
+    <form class="bc-subscribe signup" data-form="ai-search-benchmark" action="/.netlify/functions/subscribe" method="post">
+        <input type="hidden" name="lane" value="newsletter">
+        <input type="hidden" name="elapsed" value="">
+        <div style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;" aria-hidden="true"><label>Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <div class="signup-fields">
+            <label class="sr" for="nl-email">Email address</label>
+            <input id="nl-email" name="email" type="email" placeholder="Email address" autocomplete="email" required>
+            <button type="submit"><span>Subscribe</span></button>
+        </div>
+    </form>
+    <p class="muted small">Sent via Resend. Read <a href="/newsletter/archive">past issues</a>.</p>
+</div></div>
+</section>
+</main>
+<footer class="site-footer">
+    <p><a href="https://www.youtube.com/channel/UCglNILz3uBqPer5EMJ_pzVg">YouTube</a> · <a href="https://github.com/bryancollins99">GitHub</a> · <a href="https://www.linkedin.com/in/bryancollins99/">LinkedIn</a> · <a href="https://substack.com/@bryancollins">Substack</a> · <a href="/products">Products</a> · <a href="/mba-frameworks">Strategy tools</a> · <a href="/contact">Contact</a></p>
+    <p class="muted">&copy; 2026 Bryan Collins · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>
+</footer>
+<script defer src="/resources/subscribe.js"></script>
+<script defer src="/resources/ai-search-auditor.js"></script>
+</body>
+</html>
