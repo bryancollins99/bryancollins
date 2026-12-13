@@ -196,6 +196,11 @@
       "name": "The Zettelkasten for Creators Kit",
       "url": "/zettelkasten-kit",
       "desc": "A plain-Markdown, git-based note system you own. $39."
+    },
+    {
+      "name": "Stripe Webhook Playground",
+      "url": "/stripe-webhook-playground",
+      "desc": "Free browser-only Web Crypto Stripe-Signature debugger and multi-product webhook routing guide."
     }
   ]
 }

@@ -49,6 +49,7 @@ Bryan Collins builds and operates Irish B2B and consumer data products (includin
 - [Content Calendar Planner](https://bryancollins.com/content-calendar): Maps publishing cadence across YouTube, newsletter, and social channels.
 - [Content Repurposing Matrix](https://bryancollins.com/content-repurposing): Turns one core essay or video into channel-native derivative assets.
 - [Rolling Launch Calendar](https://bryancollins.com/rolling-launch-calendar): Sequences product promotions and list warm-up windows across quarters.
+- [Zero-Dependency Stripe Webhook Signature Playground](https://bryancollins.com/stripe-webhook-playground): Browser-only Web Crypto Stripe-Signature debugger, raw-body mutation detector, and runnable Node, Python, and curl multi-product webhook routing guide.
 
 ## Hub Pages, Projects & Newsletter Archive
 

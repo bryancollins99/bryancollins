@@ -38,6 +38,16 @@
         var risk = valOf('riskTolerance') || '0';
         return 'Position Sizing Snapshot: Max ' + contracts + ' contract(s) (' + shares + ' shares, ' + dollars + ' exposure at ' + risk + '% risk cap)';
       }
+    },
+    'stripe-webhook-playground': {
+      heading: 'Get Zero-SDK Billing & Serverless Build Notes',
+      subcopy: 'Join Bryan Collins\'s newsletter for practical notes on Stripe payment links, Resend webhooks, and production serverless architecture.',
+      buttonText: 'Send Weekly Breakdowns',
+      summarize: function () {
+        var code = textOf('whResultCode') || 'READY';
+        var bytes = textOf('whByteCount') || '0 bytes';
+        return 'Webhook Debugger Snapshot: Last check ' + code + ' (' + bytes + ' payload verified in-browser)';
+      }
     }
   };
 
