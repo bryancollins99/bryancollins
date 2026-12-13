@@ -39,6 +39,7 @@ Bryan Collins builds and operates Irish B2B and consumer data products (includin
 ## Creator & Operator Calculators
 
 - [Email List ROI & Subscriber Value Calculator](https://bryancollins.com/email-roi-calculator): Multi-input model estimating monthly revenue, annual revenue, customer conversions, and annual value per subscriber from list size, open rate, click rate, conversion rate, order value, and send cadence.
+- [AI Customer Support Resolution vs Seat-Tax Calculator](https://bryancollins.com/ai-support-roi-calculator): Models outcome-based AI support pricing (Intercom Fin at $0.99/resolution with assumed-resolution stress testing) against Zendesk Suite + Copilot overages and HubSpot Service Hub.
 - [Freelance Hourly, Day & Project Rate Calculator](https://bryancollins.com/freelance-rate-calculator): Computes minimum hourly rate, recommended buffer rate, day rate, and tiered project pricing from expenses, take-home target, billable hours, working weeks, and tax rate.
 - [Options & Wheel Strategy Position Sizing Calculator](https://bryancollins.com/position-sizing-calculator): Calculates maximum option contracts, share exposure, capital allocation, margin requirements, and cash reserve buffers from portfolio size, per-trade risk percentage, underlying price, and account type.
 - [Startup Burn Rate & Runway Calculator](https://bryancollins.com/burn-rate-calculator): Calculates net monthly burn and cash runway in months from cash balance, monthly revenue, and operating expenses.

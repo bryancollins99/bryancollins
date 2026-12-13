@@ -1,0 +1,158 @@
+/* AI Support Resolution vs Seat-Tax Calculator (R531) */
+.roi-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+.roi-preset-btn {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1.5px solid #3f3f46;
+  background: #18181b;
+  color: var(--ink-fg);
+  cursor: pointer;
+}
+.roi-preset-btn:hover { border-color: var(--accent); }
+.roi-preset-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.roi-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 23rem) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+@media (max-width: 920px) {
+  .roi-shell { grid-template-columns: 1fr; }
+}
+
+.roi-panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 22px;
+}
+.roi-panel h2 { font-size: 1.25rem; margin-bottom: 14px; }
+.roi-group {
+  padding-top: 14px;
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.roi-group:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
+.roi-group h3 {
+  font-size: 0.88rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin: 0 0 10px;
+}
+.roi-field { display: block; margin-bottom: 12px; font-size: 14.5px; font-weight: 600; }
+.roi-field:last-child { margin-bottom: 0; }
+.roi-field input[type="number"],
+.roi-field select {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--soft);
+  color: var(--fg);
+  font: inherit;
+  font-size: 15px;
+}
+.roi-field input[type="range"] {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  accent-color: #d97706;
+}
+.roi-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.roi-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14.5px;
+  font-weight: 600;
+  margin-bottom: 10px;
+  cursor: pointer;
+}
+.roi-check input { width: 16px; height: 16px; accent-color: #d97706; }
+
+.roi-results-col { display: flex; flex-direction: column; gap: 20px; }
+
+.roi-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 14px;
+}
+.roi-vendor-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 18px;
+}
+.roi-vendor-card.fin { border-top: 4px solid #f59e0b; }
+.roi-vendor-card.zendesk { border-top: 4px solid #2563eb; }
+.roi-vendor-card.hubspot { border-top: 4px solid #10b981; }
+.roi-vendor-label { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+.roi-big { font-size: 1.9rem; font-weight: 800; line-height: 1.15; margin: 6px 0; }
+.roi-sub { font-size: 13.5px; color: var(--muted); margin: 0 0 6px; }
+.roi-total-line { font-size: 14px; font-weight: 650; margin: 0; }
+
+.roi-highlight-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 12px;
+  background: var(--ink);
+  color: var(--ink-fg);
+  border-radius: var(--radius);
+  padding: 18px;
+}
+.roi-highlight-strip small { display: block; color: var(--ink-muted); font-size: 12.5px; }
+.roi-highlight-strip strong { display: block; font-size: 1.2rem; color: var(--accent); margin-top: 2px; }
+
+.roi-chart-card svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin-top: 8px;
+}
+.roi-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 13.5px;
+  margin-top: 10px;
+}
+.roi-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+.roi-brief-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+@media print {
+  .site-header, .site-footer, .roi-presets, .roi-brief-actions, #calculator-capture-root { display: none !important; }
+  .roi-shell { grid-template-columns: 1fr; }
+}
