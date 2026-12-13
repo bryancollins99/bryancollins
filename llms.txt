@@ -59,4 +59,4 @@ Bryan Collins builds and operates Irish B2B and consumer data products (includin
 - [Newsletter Archive](https://bryancollins.com/newsletter/archive): Public archive of past newsletter issues sent by Bryan Collins.
 - [Products & Kits](https://bryancollins.com/products): Practical templates and guides including Claude Code for Writers, The Builder's Pipeline, and The Zettelkasten for Creators Kit.
 - [Books](https://bryancollins.com/books): Non-fiction books by Bryan Collins including The Power of Creativity and This Is Working.
-- [Work With Bryan Collins](https://bryancollins.com/work-with-me): Product leadership, growth operations, and AI engineering background and contact options.
+- [Work & Proof of Shipped Systems](https://bryancollins.com/work/): Role-matched proof hub across product marketing, developer systems and regulated data, and applied AI workflows.

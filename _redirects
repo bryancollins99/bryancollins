@@ -86,5 +86,11 @@ https://becomeawritertoday.lpages.co/thank-you/* https://bryancollins.com/thank-
 /bfcm-2026-review/ /products 301
 /bfcm-2026-review.html /products 301
 
+# Employer proof hub consolidation (R532)
+/work-with-me /work/ 301!
+/work-with-me/ /work/ 301!
+/work-with-me.html /work/ 301!
+/work /work/ 301
+
 # Fallback for all other routes
 /* /index.html 404
