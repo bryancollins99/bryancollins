@@ -50,6 +50,16 @@
         var delta = textOf('annualSoftwareDelta') || '$0/yr';
         return 'Support ROI Snapshot: Winner ' + winner + ' (Fin ' + fin + '/mo vs Zendesk ' + zen + '/mo, ' + delta + ')';
       }
+    },
+    'stripe-webhook-playground': {
+      heading: 'Get Zero-SDK Billing & Serverless Build Notes',
+      subcopy: 'Join Bryan Collins\'s newsletter for practical notes on Stripe payment links, Resend webhooks, and production serverless architecture.',
+      buttonText: 'Send Weekly Breakdowns',
+      summarize: function () {
+        var code = textOf('whResultCode') || 'READY';
+        var bytes = textOf('whByteCount') || '0 bytes';
+        return 'Webhook Debugger Snapshot: Last check ' + code + ' (' + bytes + ' payload verified in-browser)';
+      }
     }
   };
 

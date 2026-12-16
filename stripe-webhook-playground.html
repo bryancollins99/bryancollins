@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Zero-Dependency Stripe Webhook Signature Playground &amp; Routing Guide | Bryan Collins</title>
+    <meta name="description" content="Browser-only Web Crypto Stripe-Signature (t=...,v1=...) debugger and zero-SDK multi-product webhook architecture guide with runnable Node, Python, and curl examples.">
+    <meta name="author" content="Bryan Collins">
+    <link rel="canonical" href="https://bryancollins.com/stripe-webhook-playground">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://bryancollins.com/stripe-webhook-playground">
+    <meta property="og:title" content="Zero-Dependency Stripe Webhook Signature Playground &amp; Routing Guide | Bryan Collins">
+    <meta property="og:description" content="Debug Stripe-Signature headers, raw-body mutations, key rotation, and 300s replay windows locally via Web Crypto, plus production multi-product webhook routing patterns.">
+    <meta property="og:image" content="https://bryancollins.com/resources/bryan-collins.jpeg">
+    <meta name="twitter:card" content="summary">
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fdfdfc">
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121211">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="/assets/hub.css">
+    <link rel="stylesheet" href="/assets/stripe-webhook-playground.css">
+    <script async src="https://stats.bryancollins.com/js/pa-bvsz2TfQenbKYMWpBJ7eS.js"></script>
+    <script>
+      window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+      plausible.init()
+    </script>
+    <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebApplication", "name": "Zero-Dependency Stripe Webhook Signature Playground", "url": "https://bryancollins.com/stripe-webhook-playground", "description": "Client-side Web Crypto debugger for Stripe-Signature (t=...,v1=...) headers, raw-body whitespace and JSON re-serialization checks, and replay tolerance.", "applicationCategory": "DeveloperApplication", "operatingSystem": "Web", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Bryan Collins", "url": "https://bryancollins.com/"}}, {"@context": "https://schema.org", "@type": "TechArticle", "headline": "Zero-Dependency Stripe Webhook Verification and Shared-Account Multi-Product Routing", "url": "https://bryancollins.com/stripe-webhook-playground", "description": "Production guide for constant-time HMAC-SHA256 verification without an SDK, fail-closed multi-product Payment Link routing, and idempotent subscription state updates.", "author": {"@type": "Person", "name": "Bryan Collins", "url": "https://bryancollins.com/"}}]</script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-header">
+    <a class="brand" href="/">Bryan Collins</a>
+    <nav aria-label="Main"><a href="/videos">Videos</a><a href="/projects">Projects</a><a href="/skills/">Skills</a><a href="/books">Books</a><a href="/work-with-me">Work</a><a href="/#newsletter">Newsletter</a></nav>
+</header>
+<main id="content">
+<section class="hero">
+    <span class="wh-privacy-pill">100% Browser Web Crypto · Zero payloads sent to any server</span>
+    <h1>Zero-Dependency Stripe Webhook Signature Playground &amp; Routing Guide</h1>
+    <p class="lede">Verify <code>Stripe-Signature</code> (<code>t=...,v1=...</code>) headers locally with <code>crypto.subtle</code>, diagnose raw-body middleware mutations and 300s replay failures, and implement idempotent multi-product routing without an external SDK.</p>
+</section>
+
+<section class="block" id="debugger">
+    <h2>Interactive Signature Debugger</h2>
+    <p class="sub">Test a real payload or trigger a common integration bug using the presets below.</p>
+    <div class="wh-presets" role="group" aria-label="Webhook failure presets">
+        <button type="button" class="wh-preset-btn" data-wh-preset="valid" aria-pressed="true">Valid signature</button>
+        <button type="button" class="wh-preset-btn" data-wh-preset="whitespace" aria-pressed="false">Break: Pretty-printed JSON</button>
+        <button type="button" class="wh-preset-btn" data-wh-preset="trailing-newline" aria-pressed="false">Break: Trailing newline</button>
+        <button type="button" class="wh-preset-btn" data-wh-preset="expired" aria-pressed="false">Break: Expired (&gt;300s)</button>
+        <button type="button" class="wh-preset-btn" data-wh-preset="rotation" aria-pressed="false">Key rotation (2x v1)</button>
+    </div>
+
+    <div id="whLiveWarning" class="wh-live-warn" hidden>Heads up: this looks like a live <code>whsec_live_</code> secret. Use a disposable test secret for debugging. Everything still runs strictly inside your browser.</div>
+
+    <div class="wh-grid">
+        <div class="wh-panel">
+            <div class="wh-row">
+                <label class="wh-field">Webhook Signing Secret
+                    <input id="whSecret" type="text" autocomplete="off" spellcheck="false" value="whsec_test_example_secret_for_browser_verification_only">
+                </label>
+                <label class="wh-field">Replay Tolerance (sec)
+                    <input id="whTolerance" type="number" min="1" max="86400" value="300">
+                </label>
+            </div>
+            <label class="wh-field">
+                <span class="wh-field-head"><span>Raw Request Body (exact UTF-8 bytes)</span><span id="whByteCount" class="muted small">0 bytes</span></span>
+                <textarea id="whRawBody" spellcheck="false"></textarea>
+            </label>
+            <label class="wh-field"><code>Stripe-Signature</code> Header
+                <input id="whSigHeader" type="text" autocomplete="off" spellcheck="false">
+            </label>
+            <div class="wh-actions">
+                <button type="button" class="btn-action primary" id="whVerifyBtn">Verify Signature</button>
+                <button type="button" class="btn-action" id="whSignBtn">Generate Fresh Header</button>
+            </div>
+        </div>
+
+        <div class="wh-panel">
+            <div id="whResultBox" class="wh-result" role="status" aria-live="polite">
+                <span id="whResultCode" class="wh-code-pill">READY</span>
+                <h3 id="whResultTitle">Click Verify Signature to inspect checks.</h3>
+                <ul id="whChecksList" class="wh-checks"></ul>
+                <p id="whExpectedDigest" class="wh-digest"></p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="block" id="architecture">
+    <h2>Production Pattern: One Shared Stripe Account Across Multiple Products</h2>
+    <p class="sub">Distilled from a 749-line zero-SDK serverless webhook router running in production across independent web properties.</p>
+    <div class="grid cols">
+        <div class="card">
+            <h3>1. Native HMAC + 300s Replay Guard</h3>
+            <p>Parse <code>t=</code> and every <code>v1=</code> entry from <code>Stripe-Signature</code>. Reject missing fields or clock drift outside 300 seconds, then hash <code>timestamp + "." + rawBody</code> with <code>node:crypto</code> and compare with <code>timingSafeEqual</code>.</p>
+        </div>
+        <div class="card">
+            <h3>2. Fail-Closed Payment Link Routing</h3>
+            <p>When five products share one Stripe account, check <code>obj.mode === "subscription"</code> plus an allowlist of payment-link IDs or explicit <code>metadata.site</code> and <code>metadata.tier</code>. Return <code>200 {"ignored": true}</code> for other products so Stripe never retries them.</p>
+        </div>
+        <div class="card">
+            <h3>3. At-Least-Once Idempotency</h3>
+            <p>Persist <code>activation_session_id</code> only after downstream email delivery or provisioning succeeds. Duplicate webhook deliveries return 200 and no-op, while a failed downstream call returns 500 so Stripe retries safely.</p>
+        </div>
+        <div class="card">
+            <h3>4. Customer-ID Lookup + Metadata Guard</h3>
+            <p>On <code>invoice.payment_failed</code> and <code>invoice.paid</code>, match members by <code>stripe_customer</code> first and check subscription metadata before falling back to email. Otherwise one buyer failing Product B could lapse Product A.</p>
+        </div>
+        <div class="card">
+            <h3>5. Separate Cancel Intent from Lapse</h3>
+            <p>Record <code>cancel_at_period_end</code> on <code>customer.subscription.updated</code> without revoking access early, and only lapse on terminal <code>invoice.payment_failed</code> (<code>next_payment_attempt === null</code>) or <code>customer.subscription.deleted</code>.</p>
+        </div>
+    </div>
+</section>
+
+<section class="block" id="snippets">
+    <h2>Runnable Zero-SDK Reference Implementations</h2>
+    <p class="sub">Copy or download drop-in verification and multi-product routing code with zero external dependencies.</p>
+    <div class="wh-panel">
+        <div class="wh-snippet-bar">
+            <div class="wh-lang-tabs" role="tablist" aria-label="Reference implementation language">
+                <button type="button" role="tab" class="wh-lang-tab" data-lang-tab="node" aria-selected="true">Node.js (node:crypto)</button>
+                <button type="button" role="tab" class="wh-lang-tab" data-lang-tab="python" aria-selected="false">Python (hmac)</button>
+                <button type="button" role="tab" class="wh-lang-tab" data-lang-tab="curl" aria-selected="false">curl + openssl</button>
+            </div>
+            <div class="wh-actions" style="margin-top:0;">
+                <button type="button" class="btn-action" id="whCopySnippetBtn">Copy code</button>
+                <button type="button" class="btn-action" id="whDownloadSnippetBtn">Download file</button>
+            </div>
+        </div>
+        <pre class="wh-code-block"><code id="whSnippetCode"></code></pre>
+    </div>
+</section>
+
+<section class="block">
+    <div id="calculator-capture-root" data-calculator="stripe-webhook-playground"></div>
+</section>
+</main>
+<footer class="site-footer">
+    <p><a href="https://www.youtube.com/channel/UCglNILz3uBqPer5EMJ_pzVg">YouTube</a> · <a href="https://github.com/bryancollins99">GitHub</a> · <a href="https://www.linkedin.com/in/bryancollins99/">LinkedIn</a> · <a href="https://substack.com/@bryancollins">Substack</a> · <a href="/products">Products</a> · <a href="/mba-frameworks">Strategy tools</a> · <a href="/contact">Contact</a></p>
+    <p class="muted">© 2026 Bryan Collins · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>
+</footer>
+<script defer src="/resources/stripe-webhook-playground.js"></script>
+<script defer src="/resources/calculator-capture.js"></script>
+<script defer src="/resources/subscribe.js"></script>
+</body>
+</html>

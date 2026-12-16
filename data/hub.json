@@ -201,6 +201,11 @@
       "name": "AI Support ROI Calculator",
       "url": "/ai-support-roi-calculator",
       "desc": "Compare Intercom Fin outcome pricing ($0.99/resolution) against Zendesk Suite + Copilot and HubSpot seat taxes."
+    },
+    {
+      "name": "Stripe Webhook Playground",
+      "url": "/stripe-webhook-playground",
+      "desc": "Free browser-only Web Crypto Stripe-Signature debugger and multi-product webhook routing guide."
     }
   ]
 }
