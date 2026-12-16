@@ -1,0 +1,321 @@
+{
+  "_note": "Source data for bryancollins.com/work/ (R532). Edit here and run python3 scripts/build-hub.py.",
+  "hero": {
+    "headline": "Role-matched proof of shipped products, growth systems, and AI workflows.",
+    "lede": "I build and operate live software and data businesses end to end. Pick the track that matches your team below; every claim clicks straight to a live tool, public repository, or filmed build.",
+    "open_to": "Open to senior product marketing, developer education, technical solutions, and applied AI roles, full time or contract.",
+    "actions": [
+      {
+        "label": "Email me",
+        "url": "mailto:bryan@becomeawritertoday.com",
+        "primary": true
+      },
+      {
+        "label": "LinkedIn",
+        "url": "https://www.linkedin.com/in/bryancollins99/"
+      },
+      {
+        "label": "GitHub",
+        "url": "https://github.com/bryancollins99"
+      },
+      {
+        "label": "Book a call",
+        "url": "https://clarity.fm/bryancollins"
+      },
+      {
+        "label": "Contact",
+        "url": "/contact"
+      }
+    ]
+  },
+  "tracks": [
+    {
+      "id": "pmm",
+      "tab_label": "Product Marketing & AI Search",
+      "title": "Product Marketing, Editorial & AI Search Moat",
+      "target_orgs": "Intercom, HubSpot, NerdWallet",
+      "summary": "Replacing commodity blog posts with interactive calculators, living data directories, and measurable organic funnels.",
+      "cards": [
+        {
+          "id": "bawt-scale",
+          "badge": "Media & Tools",
+          "title": "Become a Writer Today",
+          "url": "https://becomeawritertoday.com/",
+          "metric": "3M+ historical sessions and $1M acquisition offer; 14,825 pageviews and 1,237 completed tool runs in the latest 28-day window.",
+          "summary": "Bootstrapped a media business for 7+ years, then rebuilt it from WordPress into a static Astro site of browser-based editing and writing tools.",
+          "links": [
+            {
+              "label": "Visit BAWT",
+              "url": "https://becomeawritertoday.com/"
+            },
+            {
+              "label": "Try Filler-Word Killer",
+              "url": "https://bryancollins.com/filler-word-killer"
+            }
+          ]
+        },
+        {
+          "id": "vendors-tools",
+          "badge": "B2B Interactive Funnel",
+          "title": "Vendors.ie Interactive Buyer Tools",
+          "url": "https://vendors.ie/tools/",
+          "metric": "2,735 completed tool runs, 13,112 pageviews, and 5,824 Google search clicks in 28 days.",
+          "summary": "Irish B2B software intelligence with interactive compliance and VAT checkers that capture intent directly in the browser without login gates.",
+          "links": [
+            {
+              "label": "Open live tools",
+              "url": "https://vendors.ie/tools/"
+            },
+            {
+              "label": "Visit Vendors.ie",
+              "url": "https://vendors.ie/"
+            }
+          ]
+        },
+        {
+          "id": "mba-calculators",
+          "badge": "Product Storytelling",
+          "title": "Interactive MBA Strategy & Operator Calculators",
+          "url": "https://bryancollins.com/mba-frameworks",
+          "metric": "Zero-signup browser calculators with instant Markdown and PDF executive brief exports.",
+          "summary": "Interactive SWOT, Ansoff, Porter's Five Forces, Business Model Canvas, burn-rate, and email ROI builders designed for immediate self-serve utility.",
+          "links": [
+            {
+              "label": "Explore frameworks",
+              "url": "https://bryancollins.com/mba-frameworks"
+            },
+            {
+              "label": "Run Burn Rate Calculator",
+              "url": "https://bryancollins.com/burn-rate-calculator"
+            }
+          ]
+        },
+        {
+          "id": "youtube-seo-builds",
+          "badge": "Content Distribution",
+          "title": "YouTube Product & SEO Build-Alongs",
+          "url": "https://www.youtube.com/watch?v=90Nv-cY6XcU",
+          "metric": "23,922 views and 31,245 watch minutes in 28 days across 441 long-form tutorials.",
+          "summary": "Documented, data-backed walkthroughs covering search tooling, packaging, and shipping calculators in production.",
+          "links": [
+            {
+              "label": "Watch SEO stack build",
+              "url": "https://www.youtube.com/watch?v=90Nv-cY6XcU"
+            },
+            {
+              "label": "All videos",
+              "url": "https://bryancollins.com/videos"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "devdocs",
+      "tab_label": "Developer Docs, Payments & Data",
+      "title": "Developer Docs, Payments & Regulated Data",
+      "target_orgs": "Stripe, Cloudflare",
+      "summary": "Deterministic public-register pipelines, multi-product Stripe billing, and production serverless email infrastructure.",
+      "cards": [
+        {
+          "id": "vendors-registers",
+          "badge": "Regulated Data",
+          "title": "Irish Company & Central Bank Register Intelligence",
+          "url": "https://vendors.ie/company/",
+          "metric": "Weekly multi-register sync across CRO, Central Bank (EMI, PI, CASP), EBA EUCLID, and Peppol with zero LLM text in the data path.",
+          "summary": "Diffed, deterministic company and fintech authorisation dataset with verifiable citations, automated anomaly halts, and public API access.",
+          "links": [
+            {
+              "label": "Search company directory",
+              "url": "https://vendors.ie/company/"
+            },
+            {
+              "label": "Inspect fintech register",
+              "url": "https://vendors.ie/fintech/register/"
+            },
+            {
+              "label": "API access",
+              "url": "https://vendors.ie/api-access/"
+            }
+          ]
+        },
+        {
+          "id": "tenderwatch-stripe",
+          "badge": "Payments & Procurement",
+          "title": "TenderWatch.ie Procurement Platform & Stripe Pro Billing",
+          "url": "https://tenderwatch.ie/",
+          "metric": "27,203 pageviews, 5,168 Google search clicks in 28 days, and live Stripe Pro subscriptions.",
+          "summary": "Public procurement feed, contract award explorer, and bid-readiness tools backed by production Stripe Checkout and webhook billing handlers.",
+          "links": [
+            {
+              "label": "View TenderWatch Pro",
+              "url": "https://tenderwatch.ie/pro"
+            },
+            {
+              "label": "Browse contract awards",
+              "url": "https://tenderwatch.ie/awards/"
+            },
+            {
+              "label": "Live tender feed",
+              "url": "https://tenderwatch.ie/feed/"
+            }
+          ]
+        },
+        {
+          "id": "leinster-data",
+          "badge": "Consumer Data Engine",
+          "title": "Leinster Insider Property & Planning Data Engine",
+          "url": "https://leinsterinsider.ie/",
+          "metric": "3,382 pageviews and 1,089 Google clicks in 28 days powered by official Irish property and rent feeds.",
+          "summary": "Town-by-town living cost, house price, rent, and planning monitor built from official public datasets.",
+          "links": [
+            {
+              "label": "Visit Leinster Insider",
+              "url": "https://leinsterinsider.ie/"
+            }
+          ]
+        },
+        {
+          "id": "resend-serverless",
+          "badge": "Serverless & Email",
+          "title": "Production Email & Serverless Subscribe Infrastructure",
+          "url": "https://www.youtube.com/watch?v=FA3pwVlEqXw",
+          "metric": "End-to-end Resend migration, Netlify Functions, bot guards, and automated digest delivery.",
+          "summary": "Walkthrough and live archive of serverless subscription endpoints, audience segmentation, and deliverability hardening.",
+          "links": [
+            {
+              "label": "Watch Resend walkthrough",
+              "url": "https://www.youtube.com/watch?v=FA3pwVlEqXw"
+            },
+            {
+              "label": "Read newsletter archive",
+              "url": "https://bryancollins.com/newsletter/archive"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ai",
+      "tab_label": "Applied AI, MCP & Education",
+      "title": "Applied AI Systems, MCP & Technical Education",
+      "target_orgs": "Anthropic, OpenAI, Workday",
+      "summary": "Open-source MCP servers, reusable coding-agent workflows, and 30-day measured launch evaluation loops.",
+      "cards": [
+        {
+          "id": "deprecation-check",
+          "badge": "Open Source CLI & MCP",
+          "title": "AI Model Deprecation Check (CLI, GitHub Action & MCP Server)",
+          "url": "https://github.com/The-Flash-Report/ai-model-deprecation-check",
+          "metric": "Tracks 235 live model deprecations across OpenAI, Anthropic, and Google; zero-dependency CLI, SARIF output, and --mcp stdio server.",
+          "summary": "Scans repositories locally with zero secrets leaving the runner, annotates expiring model IDs in CI, and exposes MCP tools for coding agents.",
+          "venture_ids": [
+            "236",
+            "318"
+          ],
+          "links": [
+            {
+              "label": "View GitHub repo",
+              "url": "https://github.com/The-Flash-Report/ai-model-deprecation-check"
+            },
+            {
+              "label": "Live deprecation tracker",
+              "url": "https://aiflashreport.com/deprecations/"
+            },
+            {
+              "label": "Model changes log",
+              "url": "https://aiflashreport.com/changes/"
+            }
+          ]
+        },
+        {
+          "id": "agent-skills-hub",
+          "badge": "Agent Workflows",
+          "title": "Open-Source Claude Code Skills & Stack Bundle Builder",
+          "url": "https://bryancollins.com/skills/",
+          "metric": "13 MIT-licensed Markdown workflows plus interactive AGENTS.md and shell installer builder.",
+          "summary": "Production slash commands for pre-commit diff review, merge-conflict resolution, env-var wiring audits, and deterministic issue triage.",
+          "links": [
+            {
+              "label": "Open Stack Bundle Builder",
+              "url": "https://bryancollins.com/skills/"
+            },
+            {
+              "label": "View agent-skills repo",
+              "url": "https://github.com/bryancollins99/agent-skills"
+            }
+          ]
+        },
+        {
+          "id": "outcome-eval-loop",
+          "badge": "30-Day Evaluation",
+          "title": "Autonomous Build & 30-Day Outcome Evaluation Loop",
+          "url": "https://www.youtube.com/watch?v=C6od4WxxQG8",
+          "metric": "87 measured 30-day launch checks (28 wins, 4 neutral, 55 kills) scored from live Search Console and analytics data.",
+          "summary": "Closed-loop build and verification discipline pairing automated site monitors with strict 30-day kill and win thresholds.",
+          "venture_ids": [
+            "320"
+          ],
+          "links": [
+            {
+              "label": "Watch monitoring build",
+              "url": "https://www.youtube.com/watch?v=C6od4WxxQG8"
+            },
+            {
+              "label": "Watch overnight workflows",
+              "url": "https://www.youtube.com/watch?v=yP9I3G6JbxM"
+            }
+          ]
+        },
+        {
+          "id": "technical-education",
+          "badge": "Technical Education",
+          "title": "Hands-On Technical Education & Token Audits on YouTube",
+          "url": "https://www.youtube.com/watch?v=ya8bKtpT-GY",
+          "metric": "Real engineering workflows filmed live, including token audits, diff reviews, and failure postmortems.",
+          "summary": "Unscripted tutorials showing developers and operators how to audit context bloat, run subagents safely, and catch silent regressions.",
+          "links": [
+            {
+              "label": "Watch 30,000-token audit",
+              "url": "https://www.youtube.com/watch?v=ya8bKtpT-GY"
+            },
+            {
+              "label": "Watch code review workflow",
+              "url": "https://www.youtube.com/watch?v=cc9oiOPFMWY"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "future_slots": {
+    "pmm": {
+      "ledger_items": [
+        "R527",
+        "R531"
+      ],
+      "venture_ids": [
+        "316"
+      ]
+    },
+    "devdocs": {
+      "ledger_items": [
+        "R528",
+        "R530"
+      ],
+      "venture_ids": [
+        "317"
+      ]
+    },
+    "ai": {
+      "ledger_items": [
+        "R530"
+      ],
+      "venture_ids": [
+        "236",
+        "318",
+        "320"
+      ]
+    }
+  }
+}
