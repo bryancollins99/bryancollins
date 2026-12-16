@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AI Customer Support Resolution vs Seat-Tax Calculator | Bryan Collins</title>
+    <meta name="description" content="Compare outcome-based AI support pricing (Intercom Fin at $0.99 per resolution) against seat-plus-overage bundles (Zendesk Suite + Copilot and HubSpot Service Hub).">
+    <meta name="author" content="Bryan Collins">
+    <link rel="canonical" href="https://bryancollins.com/ai-support-roi-calculator">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://bryancollins.com/ai-support-roi-calculator">
+    <meta property="og:title" content="AI Customer Support Resolution vs Seat-Tax Calculator | Bryan Collins">
+    <meta property="og:description" content="Model monthly ticket volume, AI deflection, assumed-resolution quality, and helpdesk seat taxes with an instant CFO brief export.">
+    <meta property="og:image" content="https://bryancollins.com/resources/bryan-collins.jpeg">
+    <meta name="twitter:card" content="summary">
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fdfdfc">
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121211">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="/assets/hub.css">
+    <link rel="stylesheet" href="/assets/ai-support-roi.css">
+    <script async src="https://stats.bryancollins.com/js/pa-bvsz2TfQenbKYMWpBJ7eS.js"></script>
+    <script>
+      window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+      plausible.init()
+    </script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "AI Customer Support Resolution vs Seat-Tax Calculator", "url": "https://bryancollins.com/ai-support-roi-calculator", "description": "Interactive SaaS economics calculator comparing outcome-based AI customer support pricing (Intercom Fin) against seat-plus-overage helpdesk tiers (Zendesk Suite, Agent Copilot, HubSpot Service Hub).", "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Bryan Collins", "url": "https://bryancollins.com/"}}</script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-header">
+    <a class="brand" href="/">Bryan Collins</a>
+    <nav aria-label="Main"><a href="/videos">Videos</a><a href="/projects">Projects</a><a href="/skills/">Skills</a><a href="/books">Books</a><a href="/work-with-me">Work</a><a href="/#newsletter">Newsletter</a></nav>
+</header>
+<main id="content">
+<section class="hero">
+    <h1>AI Support Resolution vs Seat-Tax Calculator</h1>
+    <p class="lede">Compare outcome-based AI pricing (Intercom Fin at $0.99 per resolution) against per-seat plus overage helpdesk bundles (Zendesk Suite + Agent Copilot and HubSpot Service Hub), including an assumed-resolution quality stress test.</p>
+    <div class="roi-presets" role="group" aria-label="SaaS support presets">
+        <button type="button" class="roi-preset-btn" data-preset="seed" aria-pressed="false">Seed SaaS (3,000 tickets / 5 agents)</button>
+        <button type="button" class="roi-preset-btn" data-preset="growth" aria-pressed="true">Growth SaaS (12,000 tickets / 15 agents)</button>
+        <button type="button" class="roi-preset-btn" data-preset="scale" aria-pressed="false">Scale-Up (50,000 tickets / 45 agents)</button>
+    </div>
+</section>
+
+<section class="block">
+    <div class="roi-shell">
+        <form id="support-roi-form" class="roi-panel" aria-label="Support volume and vendor pricing inputs">
+            <h2>Workload &amp; Pricing Inputs</h2>
+            <div class="roi-group">
+                <h3>Support Volume</h3>
+                <div class="roi-two">
+                    <label class="roi-field">Monthly tickets<input id="monthlyTickets" type="number" min="50" max="1000000" value="12000"></label>
+                    <label class="roi-field">Support agents<input id="agents" type="number" min="1" max="2000" value="15"></label>
+                </div>
+                <div class="roi-two">
+                    <label class="roi-field">Handle time (mins)<input id="avgHandleMins" type="number" min="1" max="180" step="1" value="12"></label>
+                    <label class="roi-field">Loaded $/hr<input id="loadedHourlyRate" type="number" min="5" max="500" step="0.5" value="37.50"></label>
+                </div>
+                <label class="roi-field">Human cost per ticket ($)<input id="humanCostPerTicket" type="number" min="0.5" max="500" step="0.1" value="7.50"></label>
+            </div>
+
+            <div class="roi-group">
+                <h3>AI Deflection &amp; Quality Stress Test</h3>
+                <label class="roi-field">Expected AI deflection: <span id="deflectionValue">50% (6,000 resolutions)</span>
+                    <input id="deflectionPct" type="range" min="20" max="80" step="1" value="50">
+                </label>
+                <label class="roi-field">Assumed-resolution share: <span id="assumedValue">20% (1,200 billed)</span>
+                    <input id="assumedSharePct" type="range" min="0" max="50" step="1" value="20">
+                </label>
+                <label class="roi-field">Silent re-open rate on assumed resolutions (%)<input id="falseAssumedPct" type="number" min="0" max="80" step="1" value="25"></label>
+            </div>
+
+            <div class="roi-group">
+                <h3>Intercom Fin ($0.99 / resolution)</h3>
+                <div class="roi-two">
+                    <label class="roi-field">Deployment mode
+                        <select id="finMode">
+                            <option value="standalone" selected>Standalone on existing helpdesk</option>
+                            <option value="bundled">Native Intercom seats + Fin</option>
+                        </select>
+                    </label>
+                    <label class="roi-field">Fin $/resolution<input id="finRate" type="number" min="0.05" max="50" step="0.01" value="0.99"></label>
+                </div>
+                <div id="intercomSeatWrap" hidden>
+                    <label class="roi-field">Intercom seat $/agent/mo<input id="intercomSeatRate" type="number" min="0" max="500" step="1" value="85"></label>
+                </div>
+            </div>
+
+            <div class="roi-group">
+                <h3>Zendesk Suite Pro + Copilot + Overages</h3>
+                <div class="roi-two">
+                    <label class="roi-field">Suite Pro $/seat/mo<input id="zendeskSeatRate" type="number" min="0" max="500" step="1" value="115"></label>
+                    <label class="roi-field">Copilot $/seat/mo<input id="copilotSeatRate" type="number" min="0" max="500" step="1" value="50"></label>
+                </div>
+                <label class="roi-check"><input id="includeCopilot" type="checkbox" checked> Include Agent Copilot add-on ($50/seat/mo)</label>
+                <div class="roi-two">
+                    <label class="roi-field">Included AR/seat/mo<input id="zendeskIncludedPerSeat" type="number" min="0" max="500" step="1" value="10"></label>
+                    <label class="roi-field">AR overage rate
+                        <select id="zendeskOverageRate">
+                            <option value="1.5" selected>$1.50 (committed pack)</option>
+                            <option value="2.0">$2.00 (pay-as-you-go)</option>
+                        </select>
+                    </label>
+                </div>
+            </div>
+
+            <div class="roi-group">
+                <h3>HubSpot Service Hub</h3>
+                <div class="roi-two">
+                    <label class="roi-field">Tier (w/ onboarding amortized)
+                        <select id="hubspotTier">
+                            <option value="pro" selected>Professional ($100/seat + $1.5k setup)</option>
+                            <option value="enterprise">Enterprise ($150/seat + $3.5k setup)</option>
+                        </select>
+                    </label>
+                    <label class="roi-field">Credits / resolution (est.)<input id="hubspotCreditsPerRes" type="number" min="1" max="2000" step="10" value="100"></label>
+                </div>
+                <label class="roi-field">Overage $ per 1,000 extra credits<input id="hubspotOveragePer1k" type="number" min="0" max="500" step="1" value="10"></label>
+            </div>
+        </form>
+
+        <div class="roi-results-col">
+            <div class="roi-highlight-strip">
+                <div><small>Lowest software model</small><strong id="summaryWinner">Intercom Fin (Standalone)</strong></div>
+                <div><small>Annual Fin vs Zendesk delta</small><strong id="annualSoftwareDelta">Save $0/yr</strong></div>
+                <div><small>Net monthly savings vs all-human</small><strong id="netVsHumanMonthly">$0/mo</strong></div>
+                <div><small>True cost / verified Fin resolution</small><strong id="effectiveResCost">$1.04</strong></div>
+            </div>
+
+            <div class="roi-cards">
+                <div class="roi-vendor-card fin">
+                    <span class="roi-vendor-label">Intercom Fin</span>
+                    <div class="roi-big" id="finSoftwareMonthly">$0</div>
+                    <p class="roi-sub" id="finDetailLine"></p>
+                    <p class="roi-total-line" id="finTotalMonthly"></p>
+                </div>
+                <div class="roi-vendor-card zendesk">
+                    <span class="roi-vendor-label">Zendesk Suite + AR</span>
+                    <div class="roi-big" id="zendeskSoftwareMonthly">$0</div>
+                    <p class="roi-sub" id="zendeskDetailLine"></p>
+                    <p class="roi-total-line" id="zendeskTotalMonthly"></p>
+                </div>
+                <div class="roi-vendor-card hubspot">
+                    <span class="roi-vendor-label">HubSpot Service Hub</span>
+                    <div class="roi-big" id="hubspotSoftwareMonthly">$0</div>
+                    <p class="roi-sub" id="hubspotDetailLine"></p>
+                    <p class="roi-total-line" id="hubspotTotalMonthly"></p>
+                </div>
+            </div>
+
+            <div class="roi-panel roi-chart-card">
+                <h2>Monthly Software Spend Across 20% to 80% Deflection</h2>
+                <svg id="breakEvenSvg" viewBox="0 0 640 260" role="img" aria-label="Monthly software cost by AI deflection rate"></svg>
+                <div class="roi-legend">
+                    <span><i class="roi-dot" style="background:#f59e0b"></i>Intercom Fin</span>
+                    <span><i class="roi-dot" style="background:#2563eb"></i>Zendesk Suite + Overage</span>
+                    <span><i class="roi-dot" style="background:#10b981"></i>HubSpot Service Hub</span>
+                </div>
+            </div>
+
+            <div class="roi-panel">
+                <h2>Plain-English CFO Summary</h2>
+                <p id="cfoSummaryText"></p>
+                <p id="assumedNote" class="muted small"></p>
+                <div class="roi-brief-actions">
+                    <button type="button" class="btn-action primary" id="copyBriefBtn">Copy Markdown CFO brief</button>
+                    <button type="button" class="btn-action" id="downloadBriefBtn">Download .md brief</button>
+                    <button type="button" class="btn-action" id="printBriefBtn">Print / Save PDF</button>
+                </div>
+                <p id="briefStatus" class="muted small" role="status" aria-live="polite" style="margin-top:10px;"></p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="block">
+    <h2>How the 2026 Pricing Mechanics Differ</h2>
+    <div class="grid cols">
+        <div class="card">
+            <h3>Outcome pricing (Intercom Fin)</h3>
+            <p>Fin charges $0.99 per resolved conversation (50-resolution monthly floor when run standalone on another helpdesk). Billed outcomes include both explicit confirmations and assumed resolutions where the user stops replying, so quality audits matter.</p>
+        </div>
+        <div class="card">
+            <h3>Seat tax + overages (Zendesk)</h3>
+            <p>Suite Professional starts at $115/agent/mo (annual) with 10 included automated resolutions per agent/mo. Adding Agent Copilot adds $50/agent/mo, and automated resolutions past your seat pool bill at $1.50 (committed) or $2.00 (pay-as-you-go).</p>
+        </div>
+        <div class="card">
+            <h3>Seat tiers + credits (HubSpot)</h3>
+            <p>Service Hub Professional ($100/seat/mo + $1,500 setup) and Enterprise ($150/seat/mo + $3,500 setup) bundle 3,000 or 5,000 monthly HubSpot Credits for Breeze AI workflows before credit overages kick in.</p>
+        </div>
+    </div>
+</section>
+
+<section class="block">
+    <div id="calculator-capture-root" data-calculator="ai-support-roi-calculator"></div>
+</section>
+</main>
+<footer class="site-footer">
+    <p><a href="https://www.youtube.com/channel/UCglNILz3uBqPer5EMJ_pzVg">YouTube</a> · <a href="https://github.com/bryancollins99">GitHub</a> · <a href="https://www.linkedin.com/in/bryancollins99/">LinkedIn</a> · <a href="https://substack.com/@bryancollins">Substack</a> · <a href="/products">Products</a> · <a href="/mba-frameworks">Strategy tools</a> · <a href="/contact">Contact</a></p>
+    <p class="muted">© 2026 Bryan Collins · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>
+</footer>
+<script defer src="/resources/ai-support-roi.js"></script>
+<script defer src="/resources/calculator-capture.js"></script>
+<script defer src="/resources/subscribe.js"></script>
+</body>
+</html>

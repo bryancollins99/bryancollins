@@ -39,6 +39,18 @@
         return 'Position Sizing Snapshot: Max ' + contracts + ' contract(s) (' + shares + ' shares, ' + dollars + ' exposure at ' + risk + '% risk cap)';
       }
     },
+    'ai-support-roi-calculator': {
+      heading: 'Email This Support Economics Model + Weekly Teardowns',
+      subcopy: 'Join Bryan Collins\'s newsletter for SaaS unit-economics models, interactive growth tools, and AI engineering notes.',
+      buttonText: 'Send Weekly Breakdowns',
+      summarize: function () {
+        var winner = textOf('summaryWinner') || 'Intercom Fin';
+        var fin = textOf('finSoftwareMonthly') || '$0';
+        var zen = textOf('zendeskSoftwareMonthly') || '$0';
+        var delta = textOf('annualSoftwareDelta') || '$0/yr';
+        return 'Support ROI Snapshot: Winner ' + winner + ' (Fin ' + fin + '/mo vs Zendesk ' + zen + '/mo, ' + delta + ')';
+      }
+    },
     'stripe-webhook-playground': {
       heading: 'Get Zero-SDK Billing & Serverless Build Notes',
       subcopy: 'Join Bryan Collins\'s newsletter for practical notes on Stripe payment links, Resend webhooks, and production serverless architecture.',
