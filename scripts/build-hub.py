@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Build the bryancollins.com hub pages from data/.
 
-Generates: index.html, videos.html, projects.html, books.html, work-with-me.html,
+Generates: index.html, videos.html, projects.html, books.html, work/index.html,
 skills/index.html and one skills/<name>.html per skill.
 
 Inputs (all committed, so a build needs nothing outside this repo):
-  data/hub.json     profile, projects, books, work history (hand-edited)
-  data/videos.json  YouTube snapshot (refresh with --videos-from)
-  data/skills.json  agent-skills snapshot (refresh with --skills-from)
+  data/hub.json         profile, projects, books, work history (hand-edited)
+  data/work-proof.json  role-matched employer proof tracks (hand-edited)
+  data/videos.json      YouTube snapshot (refresh with --videos-from)
+  data/skills.json      agent-skills snapshot (refresh with --skills-from)
 
 Refresh the snapshots, then build:
   python3 scripts/build-hub.py \
@@ -31,7 +32,7 @@ SITE = "https://bryancollins.com"
 SKILLS_REPO = "bryancollins99/agent-skills"
 
 # Never let these reach a public page (private infra, local paths).
-LEAK_PATTERNS = [r"/Users/", r"~/src", r"The-Flash-Report", r"\.claude/(?!commands)"]
+LEAK_PATTERNS = [r"/Users/", r"~/src", r"The-Flash-Report(?!/ai-model-deprecation-check\b)", r"\.claude/(?!commands)"]
 
 
 def esc(s):
@@ -203,7 +204,7 @@ ANALYTICS = """    <script async src="https://stats.bryancollins.com/js/pa-bvsz2
     </script>"""
 
 NAV = [("/videos", "Videos"), ("/projects", "Projects"), ("/skills/", "Skills"),
-       ("/books", "Books"), ("/work-with-me", "Work"), ("/#newsletter", "Newsletter")]
+       ("/books", "Books"), ("/work/", "Work"), ("/#newsletter", "Newsletter")]
 
 
 def page(path, title, desc, body, hub, jsonld=None, depth=0, extra_scripts=None):
@@ -319,7 +320,7 @@ def build_index(hub, videos, skills):
     <div>
     <h1>{esc(hub['tagline'])}</h1>
     {intro}
-    <div class="actions"><a class="btn btn-primary" href="#newsletter">Join the newsletter</a><a class="btn btn-ghost" href="{hub['links']['youtube']}">Watch on YouTube</a><a class="btn btn-ghost" href="/work-with-me">Work with me</a></div>
+    <div class="actions"><a class="btn btn-primary" href="#newsletter">Join the newsletter</a><a class="btn btn-ghost" href="{hub['links']['youtube']}">Watch on YouTube</a><a class="btn btn-ghost" href="/work/">Proof of work</a></div>
     </div>
 </div></section>
 
@@ -644,40 +645,144 @@ def build_books(hub):
                 "Books by USA Today bestselling author Bryan Collins on writing, creativity and creative business.", body, hub)
 
 
-def build_work(hub, skills):
+def is_external_url(url):
+    return url.startswith("https://") and not url.startswith(SITE + "/")
+
+
+def render_proof_link(link, track_id, card_id):
+    url = link["url"]
+    ext = is_external_url(url)
+    attrs = ' target="_blank" rel="noopener"' if ext else ""
+    cls = "proof-link" if ext else "proof-link internal"
+    return (
+        f'<a class="{cls}" href="{esc(url)}"{attrs} '
+        f'data-proof-link data-proof-track="{esc(track_id)}" '
+        f'data-proof-card="{esc(card_id)}">{esc(link["label"])}</a>'
+    )
+
+
+def build_work_hub(hub, proof, skills):
+    hero = proof["hero"]
     w = hub["work"]
+    actions = "".join(
+        f'<a class="btn {"btn-primary" if a.get("primary") else "btn-ghost"}" '
+        f'href="{esc(a["url"])}"'
+        f'{" target=\"_blank\" rel=\"noopener\"" if is_external_url(a["url"]) else ""}>'
+        f'{esc(a["label"])}</a>'
+        for a in hero["actions"]
+    )
+    tabs = [
+        '<button type="button" role="tab" class="work-tab" id="tab-all" '
+        'data-track="all" aria-selected="true">All tracks</button>'
+    ]
+    for tr in proof["tracks"]:
+        tid = esc(tr["id"])
+        tabs.append(
+            f'<button type="button" role="tab" class="work-tab" id="tab-{tid}" '
+            f'data-track="{tid}" aria-selected="false">{esc(tr["tab_label"])}</button>'
+        )
+
+    track_sections = []
+    ld_items = []
+    pos = 1
+    for tr in proof["tracks"]:
+        tid = tr["id"]
+        cards_html = []
+        for c in tr["cards"]:
+            ext_primary = is_external_url(c["url"])
+            primary_attrs = ' target="_blank" rel="noopener"' if ext_primary else ""
+            links_html = "".join(render_proof_link(lk, tid, c["id"]) for lk in c["links"])
+            cards_html.append(
+                f'<li class="card proof-card">'
+                f'<span class="tag">{esc(c["badge"])}</span>'
+                f'<h3><a href="{esc(c["url"])}"{primary_attrs} '
+                f'data-proof-link data-proof-track="{esc(tid)}" '
+                f'data-proof-card="{esc(c["id"])}">{esc(c["title"])}</a></h3>'
+                f'<p class="proof-metric">{esc(c["metric"])}</p>'
+                f'<p class="proof-summary">{esc(c["summary"])}</p>'
+                f'<div class="proof-links">{links_html}</div>'
+                f'</li>'
+            )
+            ld_items.append({
+                "@type": "ListItem",
+                "position": pos,
+                "name": c["title"],
+                "description": c["metric"],
+                "url": c["url"],
+            })
+            pos += 1
+        track_sections.append(
+            f'<section class="block work-track" id="track-{esc(tid)}" '
+            f'data-track-panel="{esc(tid)}" aria-labelledby="heading-{esc(tid)}">'
+            f'<div class="work-track-head">'
+            f'<h2 id="heading-{esc(tid)}">{esc(tr["title"])}</h2>'
+            f'<p class="work-targets">Target teams: {esc(tr["target_orgs"])}</p>'
+            f'<p class="sub">{esc(tr["summary"])}</p>'
+            f'</div>'
+            f'<ul class="grid work-grid">{"".join(cards_html)}</ul>'
+            f'</section>'
+        )
+
     roles = "".join(
         f'<li class="card"><p class="meta">{esc(r["dates"])}</p><h3>{esc(r["title"])}</h3><p class="muted">{esc(r["org"])}</p>'
-        f'<ul>{"".join(f"<li>{esc(p)}</li>" for p in r["points"])}</ul></li>' for r in w["roles"])
-    sk = "".join(f'<div class="card"><h3>{esc(g["name"])}</h3><ul>{"".join(f"<li>{esc(i)}</li>" for i in g["items"])}</ul></div>'
-                 for g in w["skills"])
-    L = hub["links"]
+        f'<ul>{"".join(f"<li>{esc(p)}</li>" for p in r["points"])}</ul></li>' for r in w["roles"]
+    )
+    sk = "".join(
+        f'<div class="card"><h3>{esc(g["name"])}</h3><ul>{"".join(f"<li>{esc(i)}</li>" for i in g["items"])}</ul></div>'
+        for g in w["skills"]
+    )
+
     body = f"""<section class="hero">
-    <h1>{esc(w['headline'])}</h1>
-    <p class="lede">{esc(w['summary'])}</p>
-    <p>{esc(w['open_to'])}</p>
-    <div class="actions"><a class="btn btn-ghost" href="{L['email']}">Email me</a><a class="btn btn-ghost" href="{L['linkedin']}">LinkedIn</a><a class="btn btn-ghost" href="https://clarity.fm/bryancollins">Book a call</a></div>
+    <h1>{esc(hero['headline'])}</h1>
+    <p class="lede">{esc(hero['lede'])}</p>
+    <p>{esc(hero['open_to'])}</p>
+    <div class="actions">{actions}</div>
 </section>
-<section class="block">
-    <h2>Proof of work</h2>
-    <ul class="plain">
-        <li><a href="/projects">Live products</a>. Data sites I build and operate end to end.</li>
-        <li><a href="/skills/">Open-source agent skills</a>. {len(skills)} workflows I run with Claude Code, on <a href="{L['skills_repo']}">GitHub</a>.</li>
-        <li><a href="/videos">Build videos</a>. The work, filmed as it happens, including what went wrong.</li>
-        <li><a href="/books">Books</a>. Including a USA Today bestseller, The Power of Creativity.</li>
-    </ul>
+<section class="work-filter-band" aria-label="Filter proof by hiring track">
+    <div class="work-filter-inner">
+        <div class="work-tabs" role="tablist" aria-label="Role tracks">{''.join(tabs)}</div>
+        <p id="work-filter-status" class="work-status muted small" role="status" aria-live="polite">Showing all three role tracks. Select a track to focus the view.</p>
+    </div>
 </section>
+{''.join(track_sections)}
 <section class="block">
     <h2>Experience</h2>
     <ul class="roles grid">{roles}</ul>
 </section>
 <section class="block">
-    <h2>What I bring</h2>
+    <h2>Core capabilities</h2>
     <div class="grid cols">{sk}</div>
-</section>"""
-    return page("/work-with-me", "Work with Bryan Collins",
-                "Product and growth operator who builds with AI coding agents. Open to product leadership and head of growth roles.",
-                body, hub)
+</section>
+{newsletter(hub, "Follow the live builds")}"""
+
+    profile_ld = {
+        "@context": "https://schema.org",
+        "@type": "ProfilePage",
+        "name": "Work & Proof of Shipped Systems | Bryan Collins",
+        "url": f"{SITE}/work/",
+        "mainEntity": {
+            "@type": "Person",
+            "name": hub["name"],
+            "url": f"{SITE}/",
+            "sameAs": [hub["links"][k] for k in ("youtube", "github", "linkedin", "substack")],
+        },
+    }
+    item_list_ld = {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        "name": "Shipped Products, Developer Systems & AI Workflows by Bryan Collins",
+        "numberOfItems": len(ld_items),
+        "itemListElement": ld_items,
+    }
+    return page(
+        "/work/",
+        "Work & Proof of Shipped Systems | Bryan Collins",
+        "Role-matched proof of shipped software products, interactive growth tools, regulated data pipelines, and open-source AI agent systems by Bryan Collins.",
+        body,
+        hub,
+        [profile_ld, item_list_ld],
+        extra_scripts=["/resources/work-hub.js"],
+    )
 
 
 # ---------------------------------------------------------------- main
@@ -699,6 +804,12 @@ def update_sitemap(paths):
     """Add any generated page missing from sitemap.xml; bump lastmod on all of them."""
     f = ROOT / "sitemap.xml"
     xml = f.read_text()
+    xml = re.sub(
+        r'\s*<url>\s*<loc>https://bryancollins\.com/work-with-me</loc>.*?</url>',
+        "",
+        xml,
+        flags=re.S,
+    )
     today = dt.date.today().isoformat()
     for path in paths:
         loc = f"<loc>{SITE}{path}</loc>"
@@ -721,6 +832,7 @@ def main():
         refresh_skills(a.skills_from)
 
     hub = json.load(open(DATA / "hub.json"))
+    proof = json.load(open(DATA / "work-proof.json"))
     vsnap = json.load(open(DATA / "videos.json"))
     ssnap = json.load(open(DATA / "skills.json"))
     videos, skills = vsnap["videos"], ssnap["skills"]
@@ -730,7 +842,7 @@ def main():
         write("videos.html", build_videos(hub, videos, vsnap)),
         write("projects.html", build_projects(hub)),
         write("books.html", build_books(hub)),
-        write("work-with-me.html", build_work(hub, skills)),
+        write("work/index.html", build_work_hub(hub, proof, skills)),
         write("skills/index.html", build_skills_index(hub, skills, ssnap)),
     ]
     stale = {p.name for p in (ROOT / "skills").glob("*.html")} - {"index.html"} - {f"{s['name']}.html" for s in skills}
@@ -739,7 +851,7 @@ def main():
     for name in sorted(stale):
         (ROOT / "skills" / name).unlink()
         print(f"removed skills/{name} (no longer in agent-skills)")
-    update_sitemap(["/", "/videos", "/projects", "/books", "/work-with-me", "/skills/"] + [f"/skills/{s['name']}" for s in skills])
+    update_sitemap(["/", "/videos", "/projects", "/books", "/work/", "/skills/"] + [f"/skills/{s['name']}" for s in skills])
     print(f"wrote {len(written)} pages")
 
 

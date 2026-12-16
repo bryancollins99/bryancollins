@@ -36,6 +36,11 @@
   [headers.values]
     Content-Type = "text/plain; charset=utf-8"
 
+[[headers]]
+  for = "/research/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+
 # Redirect default Netlify subdomain to primary domain
 [[redirects]]
   from = "https://mylandingpagegenerator.netlify.app/*"
