@@ -44,6 +44,7 @@ const AI_PROMPTS = {
 };
 const NOTE = { title: "The Plain-Text Note System", url: "https://bryancollins.com/downloads/note-system-starter-6p3n9k2.pdf" };
 const CLAUDE = { title: "The Claude Code Starter Pack", url: "https://bryancollins.com/downloads/claude-code-starter-8h5r4t1.pdf" };
+const IDE_PACK = { title: "The AI Coding IDE Starter Pack", url: "https://bryancollins.com/downloads/ai-ide-starter-pack.md" };
 
 // lane -> where to send the reader, and what (if anything) to email them.
 // asset null = no delivery email; the BC 1 · Welcome automation is their first email.
@@ -58,6 +59,7 @@ const LANES = {
   apollo:           { thanks: "/thank-you", asset: AI_PROMPTS },
   note:             { thanks: "/thank-you", asset: NOTE },
   claude:           { thanks: "/thank-you", asset: CLAUDE },
+  "ai-ide-picker":  { thanks: "/thank-you", asset: IDE_PACK },
   "linkedin-hooks": { thanks: "/thank-you", asset: null },
   mba:              { thanks: "/thank-you", asset: null },
   poc:              { thanks: "/thank-you", asset: null },
@@ -459,6 +461,14 @@ function captureSignup(email, lane, path, labels) {
   });
 }
 
+function captureIdePickerSignup(email, labels) {
+  return capturePostHog("AI IDE Picker Signup", email, labels, {
+    $pathname: "/ai-ide-picker",
+    lane: "ai-ide-picker",
+    source_surface: labels.source_surface,
+  });
+}
+
 function captureConfirmed(email, lane, labels, isNew, labelled) {
   return capturePostHog("Signup Confirmed", email, labels, {
     lane,
@@ -567,7 +577,10 @@ export default async (req, context) => {
 
   const jobs = [captureConfirmed(email, lane, labels, result.isNew, result.labelled)];
   if (LANES[lane].asset) jobs.push(sendDelivery(email, LANES[lane].asset));
-  if (result.isNew) jobs.push(fireSubscribed(email, lane, path), captureSignup(email, lane, path, labels));
+  if (result.isNew) {
+    jobs.push(fireSubscribed(email, lane, path), captureSignup(email, lane, path, labels));
+    if (lane === "ai-ide-picker") jobs.push(captureIdePickerSignup(email, labels));
+  }
   await Promise.all(jobs);
 
   return redirect(thanks(lane, labels.form_id));

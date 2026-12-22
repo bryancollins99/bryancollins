@@ -361,3 +361,20 @@ th, td { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid var
 .proof-link:hover { color: var(--link); text-decoration: underline; }
 .proof-link::after { content: " \2197"; }
 .proof-link.internal::after { content: " \2192"; }
+
+/* AI IDE picker banner on /videos (R636) */
+.videos-picker-banner {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  padding: 18px 22px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 24px;
+  box-shadow: var(--shadow);
+}
+.videos-picker-banner h2 { font-size: 1.15rem; margin: 0 0 4px; }
+.videos-picker-banner p { margin: 0; color: var(--muted); font-size: 15px; }
