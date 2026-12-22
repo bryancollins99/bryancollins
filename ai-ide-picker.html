@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AI Coding IDE &amp; Stack Picker: Cursor vs VS Code vs Claude Code vs Lovable | Bryan Collins</title>
+    <meta name="description" content="Answer three quick questions to pick between Cursor, VS Code, Claude Code, and Lovable, then copy tailored starter rules (.cursorrules and CLAUDE.md) for free.">
+    <meta name="author" content="Bryan Collins">
+    <link rel="canonical" href="https://bryancollins.com/ai-ide-picker">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://bryancollins.com/ai-ide-picker">
+    <meta property="og:title" content="AI Coding IDE &amp; Stack Picker | Bryan Collins">
+    <meta property="og:description" content="30-second picker comparing Cursor, VS Code, Claude Code, and Lovable with live tailored starter rules.">
+    <meta property="og:image" content="https://bryancollins.com/resources/bryan-collins.jpeg">
+    <meta name="twitter:card" content="summary">
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fdfdfc">
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121211">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="/assets/hub.css">
+    <link rel="stylesheet" href="/assets/ai-ide-picker.css">
+    <script async src="https://stats.bryancollins.com/js/pa-bvsz2TfQenbKYMWpBJ7eS.js"></script>
+    <script>
+      window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+      plausible.init()
+    </script>
+    <script defer src="/resources/analytics.js"></script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "AI Coding IDE & Stack Picker", "url": "https://bryancollins.com/ai-ide-picker", "description": "Interactive three-question picker that recommends Cursor, VS Code, Claude Code, or Lovable with side-by-side trade-offs and copyable .cursorrules and CLAUDE.md starter rules.", "applicationCategory": "DeveloperApplication", "operatingSystem": "Web", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Bryan Collins", "url": "https://bryancollins.com/"}}</script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-header">
+    <a class="brand" href="/">Bryan Collins</a>
+    <nav aria-label="Main"><a href="/videos">Videos</a><a href="/projects">Projects</a><a href="/skills/">Skills</a><a href="/books">Books</a><a href="/work/">Work</a><a href="/#newsletter">Newsletter</a></nav>
+</header>
+<main id="content">
+<section class="hero">
+    <h1>AI Coding IDE &amp; Stack Picker</h1>
+    <p class="lede">Not sure whether to use Cursor, VS Code, Claude Code, or Lovable? Tap three quick answers to get the right setup and copy tailored starter rules for your repo.</p>
+    <p>Runs locally in your browser with zero sign-up needed to view or copy the rules.</p>
+</section>
+
+<section class="block" id="picker">
+    <div class="picker-shell">
+        <div>
+            <div class="picker-progress-bar">
+                <span id="picker-progress-pill" class="picker-progress-pill" role="status" aria-live="polite">0 of 3 answered</span>
+                <button type="button" id="picker-reset-btn" class="picker-reset-btn">Reset choices</button>
+            </div>
+
+            <div class="picker-questions">
+                <article class="picker-q-card" data-q-card="comfort">
+                    <div>
+                        <span class="picker-q-step">Question 1</span>
+                        <h2>Coding comfort</h2>
+                    </div>
+                    <div class="picker-options" role="group" aria-label="Coding comfort">
+                        <button type="button" class="picker-option" data-q="comfort" data-val="no-code" aria-pressed="false">
+                            <span class="picker-opt-title">No-code</span>
+                            <span class="picker-opt-sub">I want to describe an app and see it live fast</span>
+                        </button>
+                        <button type="button" class="picker-option" data-q="comfort" data-val="ai-beginner" aria-pressed="false">
+                            <span class="picker-opt-title">Beginner with AI</span>
+                            <span class="picker-opt-sub">I can follow steps, inspect files, and paste code</span>
+                        </button>
+                        <button type="button" class="picker-option" data-q="comfort" data-val="terminal" aria-pressed="false">
+                            <span class="picker-opt-title">Terminal and Git</span>
+                            <span class="picker-opt-sub">I work in local repos, branches, and commands</span>
+                        </button>
+                    </div>
+                </article>
+
+                <article class="picker-q-card" data-q-card="goal">
+                    <div>
+                        <span class="picker-q-step">Question 2</span>
+                        <h2>Primary project goal</h2>
+                    </div>
+                    <div class="picker-options" role="group" aria-label="Primary project goal">
+                        <button type="button" class="picker-option" data-q="goal" data-val="ship-app" aria-pressed="false">
+                            <span class="picker-opt-title">Ship a web app fast</span>
+                            <span class="picker-opt-sub">Launch a landing page, prototype, or MVP</span>
+                        </button>
+                        <button type="button" class="picker-option" data-q="goal" data-val="edit-site" aria-pressed="false">
+                            <span class="picker-opt-title">Edit an existing site</span>
+                            <span class="picker-opt-sub">Fix bugs, tweak styles, or update pages safely</span>
+                        </button>
+                        <button type="button" class="picker-option" data-q="goal" data-val="automate" aria-pressed="false">
+                            <span class="picker-opt-title">Automate multi-file work</span>
+                            <span class="picker-opt-sub">Run refactors, scripts, tests, and pipelines</span>
+                        </button>
+                    </div>
+                </article>
+
+                <article class="picker-q-card" data-q-card="control">
+                    <div>
+                        <span class="picker-q-step">Question 3</span>
+                        <h2>Control and budget preference</h2>
+                    </div>
+                    <div class="picker-options" role="group" aria-label="Control and budget preference">
+                        <button type="button" class="picker-option" data-q="control" data-val="visual-builder" aria-pressed="false">
+                            <span class="picker-opt-title">All-in-one visual builder</span>
+                            <span class="picker-opt-sub">UI preview and hosting bundled in one place</span>
+                        </button>
+                        <button type="button" class="picker-option" data-q="control" data-val="visual-editor" aria-pressed="false">
+                            <span class="picker-opt-title">Visual editor with AI inline</span>
+                            <span class="picker-opt-sub">See files, diffs, and edits side by side</span>
+                        </button>
+                        <button type="button" class="picker-option" data-q="control" data-val="terminal-agent" aria-pressed="false">
+                            <span class="picker-opt-title">Terminal agent, full repo control</span>
+                            <span class="picker-opt-sub">Best for larger repos and custom checks</span>
+                        </button>
+                    </div>
+                </article>
+            </div>
+        </div>
+
+        <section class="picker-result-panel" id="picker-result" aria-live="polite">
+            <div class="picker-result-head">
+                <div>
+                    <span id="picker-badge" class="picker-badge">Preview setup (pick all 3 to tailor)</span>
+                    <h2 id="picker-result-title">Cursor: Best visual editor for AI-first coding with clear diffs</h2>
+                    <p id="picker-result-reason" class="picker-reason">You want visual control over files and diffs while getting fast inline AI edits. Cursor gives beginners and solo builders the shortest path from prompt to working change without leaving the editor.</p>
+                </div>
+                <aside class="picker-runner-up">
+                    <strong id="picker-runner-up-title">Runner-up: VS Code</strong>
+                    <p id="picker-runner-up-note">Pick this if you want the lightest free editor with no new subscription.</p>
+                </aside>
+            </div>
+
+            <div class="picker-compare-wrap">
+                <h3>Side-by-side trade-offs</h3>
+                <table class="picker-table">
+                    <thead>
+                        <tr>
+                            <th>Tool</th>
+                            <th>Best for</th>
+                            <th>Learning curve</th>
+                            <th>Cost model</th>
+                            <th>Repo control</th>
+                        </tr>
+                    </thead>
+                    <tbody id="picker-compare-body"></tbody>
+                </table>
+            </div>
+
+            <div class="picker-rules-block">
+                <div class="picker-rules-head">
+                    <h3>Your tailored starter rules</h3>
+                    <div class="picker-tabs" role="tablist" aria-label="Starter rules file format">
+                        <button type="button" role="tab" class="picker-tab" data-tab="cursorrules" aria-selected="true">.cursorrules</button>
+                        <button type="button" role="tab" class="picker-tab" data-tab="claudemd" aria-selected="false">CLAUDE.md</button>
+                    </div>
+                </div>
+                <pre class="picker-code-preview"><code id="picker-rules-preview">Loading starter rules...</code></pre>
+                <div class="picker-actions">
+                    <button type="button" class="btn-action primary" id="picker-copy-rules">Copy rules</button>
+                    <button type="button" class="btn-action" id="picker-download-rules">Download file</button>
+                    <span id="picker-copy-status" class="muted small" role="status" aria-live="polite"></span>
+                </div>
+            </div>
+
+            <div class="picker-email-strip">
+                <div>
+                    <h3>Email me the full AI Coding IDE Starter Pack</h3>
+                    <p>Includes all three .cursorrules templates, a ready-to-use CLAUDE.md, Lovable starter prompt, Git checklist, and six prompt templates. Plus weekly notes on what broke and worked in real builds.</p>
+                </div>
+                <div>
+                    <form class="bc-subscribe signup" action="/.netlify/functions/subscribe" method="post" data-form="ai-ide-picker-result">
+                        <input type="hidden" name="lane" value="ai-ide-picker">
+                        <input type="hidden" name="elapsed" value="">
+                        <div style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;" aria-hidden="true">
+                            <label>Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+                        </div>
+                        <div class="signup-fields">
+                            <label class="sr" for="picker-email">Email address</label>
+                            <input id="picker-email" name="email" type="email" placeholder="you@company.com" autocomplete="email" required>
+                            <button type="submit"><span>Email me the starter pack</span></button>
+                        </div>
+                    </form>
+                    <p class="muted small">Unsubscribe any time. Or browse my <a href="/skills/">open-source agent skills</a>.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+</section>
+
+<section class="block">
+    <h2>Watch the related walkthroughs</h2>
+    <p class="sub">See these tools used on real sites and beginner setups.</p>
+    <ul class="grid">
+        <li class="card">
+            <h3><a href="https://www.youtube.com/watch?v=yRMCSueiMTU">Cursor vs VS Code: Why I Switched</a></h3>
+            <p>An honest side-by-side comparison of Cursor and VS Code across real edits and daily speed.</p>
+            <a class="more" href="https://www.youtube.com/watch?v=yRMCSueiMTU">Watch video</a>
+        </li>
+        <li class="card">
+            <h3><a href="https://www.youtube.com/watch?v=1xufb9h1Tjw">Connect Cursor to GitHub (Beginner Tutorial)</a></h3>
+            <p>Step-by-step Git backup setup so you can undo any bad AI edit safely.</p>
+            <a class="more" href="https://www.youtube.com/watch?v=1xufb9h1Tjw">Watch video</a>
+        </li>
+        <li class="card">
+            <h3><a href="https://www.youtube.com/watch?v=e9Xkt69tC6g">Lovable AI Tutorial: No-Code Website</a></h3>
+            <p>Build and publish a working website from plain-English prompts with zero local setup.</p>
+            <a class="more" href="https://www.youtube.com/watch?v=e9Xkt69tC6g">Watch video</a>
+        </li>
+    </ul>
+</section>
+</main>
+<footer class="site-footer">
+    <p><a href="https://www.youtube.com/channel/UCglNILz3uBqPer5EMJ_pzVg">YouTube</a> · <a href="https://github.com/bryancollins99">GitHub</a> · <a href="https://www.linkedin.com/in/bryancollins99/">LinkedIn</a> · <a href="https://substack.com/@bryancollins">Substack</a> · <a href="/products">Products</a> · <a href="/mba-frameworks">Strategy tools</a> · <a href="/contact">Contact</a></p>
+    <p class="muted">© 2026 Bryan Collins · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>
+</footer>
+<script defer src="/assets/ai-ide-picker.js"></script>
+<script defer src="/resources/subscribe.js"></script>
+</body>
+</html>

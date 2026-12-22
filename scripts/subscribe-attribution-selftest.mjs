@@ -831,3 +831,75 @@ print("PASS (kit_to_resend_sync.py): new contact has source_surface and existing
   assert.ok(appendedToHead[0].src.includes("challenges.cloudflare.com/turnstile/v0/api.js"));
   console.log("PASS (s): subscribe.js injects .cf-turnstile and Turnstile api.js when sitekey is set");
 }
+
+// ---------------------------------------------------------------------------
+// (t) ai-ide-picker lane delivers IDE_PACK and fires "AI IDE Picker Signup"
+// only when isNew === true
+// ---------------------------------------------------------------------------
+{
+  // Subcase 1: New contact -> sends IDE_PACK delivery email + fires AI IDE Picker Signup
+  const callsNew = installFetchMock((call) => {
+    if (call.url.includes("api.resend.com/contacts/") && call.method === "GET") return jsonResp(404);
+    if (call.url === "https://api.resend.com/contacts" && call.method === "POST") return jsonResp(201, { id: "c_ide_new" });
+    return jsonResp(200, { ok: true });
+  });
+  const resNew = await handler(
+    makeReq(
+      {
+        email: "idenew@example.com",
+        lane: "ai-ide-picker",
+        form: "ai-ide-picker-result",
+      },
+      { referer: "https://bryancollins.com/ai-ide-picker" }
+    )
+  );
+  assert.equal(resNew.status, 303);
+  assert.equal(resNew.headers.get("location"), "/thank-you?lane=ai-ide-picker&form=bryancollins%40ai-ide-picker-result");
+
+  const emailCall = callsNew.find((c) => c.url === "https://api.resend.com/emails" && c.method === "POST");
+  assert.ok(emailCall, "Expected Resend delivery email for ai-ide-picker");
+  assert.ok(emailCall.body.html.includes("https://bryancollins.com/downloads/ai-ide-starter-pack.md"));
+  assert.equal(emailCall.body.subject, "Your download: The AI Coding IDE Starter Pack");
+
+  const phNew = callsNew.filter((c) => c.url.includes("posthog.com")).map((c) => c.body);
+  const ideEvt = phNew.find((p) => p.event === "AI IDE Picker Signup");
+  assert.ok(ideEvt, "Expected AI IDE Picker Signup event on new contact");
+  assert.equal(ideEvt.properties.$host, "bryancollins.com");
+  assert.equal(ideEvt.properties.$pathname, "/ai-ide-picker");
+  assert.equal(ideEvt.properties.lane, "ai-ide-picker");
+  assert.equal(ideEvt.properties.source_surface, "bryancollins@ai-ide-picker-result");
+  assert.equal(ideEvt.properties.$process_person_profile, false);
+  assert.ok(phNew.some((p) => p.event === "Email Signup"), "Existing Email Signup must still fire");
+  assert.ok(phNew.some((p) => p.event === "Signup Confirmed"), "Existing Signup Confirmed must still fire");
+
+  // Subcase 2: Existing contact already in segment (isNew === false) -> NO AI IDE Picker Signup
+  const callsExisting = installFetchMock((call) => {
+    if (call.url.endsWith("/segments") && call.method === "GET") {
+      return jsonResp(200, { data: [{ id: SEGMENT_ID }] });
+    }
+    if (call.url.includes("api.resend.com/contacts/") && call.method === "GET") {
+      return jsonResp(200, {
+        id: "c_ide_existing",
+        unsubscribed: false,
+        properties: { lane: "hub", source_surface: "bryancollins@hub-newsletter", signup_page: "/" },
+      });
+    }
+    return jsonResp(200, { ok: true });
+  });
+  const resExisting = await handler(
+    makeReq(
+      {
+        email: "ideexisting@example.com",
+        lane: "ai-ide-picker",
+        form: "ai-ide-picker-result",
+      },
+      { referer: "https://bryancollins.com/ai-ide-picker" }
+    )
+  );
+  assert.equal(resExisting.status, 303);
+  const phExisting = callsExisting.filter((c) => c.url.includes("posthog.com")).map((c) => c.body.event);
+  assert.equal(phExisting.includes("AI IDE Picker Signup"), false, "Repeat signup must not fire AI IDE Picker Signup");
+  assert.equal(phExisting.includes("Email Signup"), false, "Repeat signup must not fire Email Signup");
+  assert.ok(phExisting.includes("Signup Confirmed"), "Signup Confirmed should still fire on repeat signup");
+  console.log("PASS (t): ai-ide-picker delivers starter pack and fires AI IDE Picker Signup only when isNew === true");
+}

@@ -201,7 +201,8 @@ ANALYTICS = """    <script async src="https://stats.bryancollins.com/js/pa-bvsz2
     <script>
       window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
       plausible.init()
-    </script>"""
+    </script>
+    <script defer src="/resources/analytics.js"></script>"""
 
 NAV = [("/videos", "Videos"), ("/projects", "Projects"), ("/skills/", "Skills"),
        ("/books", "Books"), ("/work/", "Work"), ("/#newsletter", "Newsletter")]
@@ -365,7 +366,16 @@ def build_videos(hub, videos, snap):
     body = f"""<section class="hero">
     <h1>Videos</h1>
     <p class="lede">I film the builds: Claude Code, AI agents and the sites I run. Older videos cover writing tools and the craft of writing.</p>
-    <div class="actions"><a class="btn btn-ghost" href="{hub['links']['youtube']}">Subscribe on YouTube</a></div>
+    <div class="actions"><a class="btn btn-primary" href="/ai-ide-picker">Pick your AI coding IDE</a><a class="btn btn-ghost" href="{hub['links']['youtube']}">Subscribe on YouTube</a></div>
+</section>
+<section class="block">
+    <div class="videos-picker-banner">
+        <div>
+            <h2>Cursor, VS Code, Claude Code, or Lovable?</h2>
+            <p>Answer three quick questions to get the right editor setup and tailored starter rules (.cursorrules and CLAUDE.md).</p>
+        </div>
+        <a class="btn btn-primary" href="/ai-ide-picker">Launch the 30-second picker</a>
+    </div>
 </section>
 <section class="block">
     <h2>Latest</h2>
@@ -851,7 +861,7 @@ def main():
     for name in sorted(stale):
         (ROOT / "skills" / name).unlink()
         print(f"removed skills/{name} (no longer in agent-skills)")
-    update_sitemap(["/", "/videos", "/projects", "/books", "/work/", "/skills/"] + [f"/skills/{s['name']}" for s in skills])
+    update_sitemap(["/", "/videos", "/projects", "/books", "/work/", "/skills/", "/ai-ide-picker"] + [f"/skills/{s['name']}" for s in skills])
     print(f"wrote {len(written)} pages")
 
 
